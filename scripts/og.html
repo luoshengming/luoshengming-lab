@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Geist Variable";
+        src: url("../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+      }
+
+      @font-face {
+        font-family: "Geist Mono Variable";
+        src: url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 100 900;
+        font-style: normal;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        background: #0a0e0c;
+        color: #e6f0e2;
+        font-family:
+          "Geist Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans SC",
+          sans-serif;
+      }
+
+      .frame {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        padding: 56px 64px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        border: 1px solid rgba(230, 240, 226, 0.12);
+      }
+
+      .frame::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(198, 255, 94, 0.07) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(198, 255, 94, 0.07) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(
+          ellipse 80% 70% at 50% 0%,
+          #000 20%,
+          transparent 80%
+        );
+      }
+
+      .glow {
+        position: absolute;
+        width: 620px;
+        height: 620px;
+        right: -160px;
+        top: -260px;
+        border-radius: 999px;
+        background: radial-gradient(
+          closest-side,
+          rgba(198, 255, 94, 0.2),
+          transparent 72%
+        );
+      }
+
+      .glow-two {
+        position: absolute;
+        width: 440px;
+        height: 440px;
+        left: 380px;
+        bottom: -280px;
+        border-radius: 999px;
+        background: radial-gradient(
+          closest-side,
+          rgba(94, 231, 255, 0.14),
+          transparent 72%
+        );
+      }
+
+      header,
+      main,
+      footer {
+        position: relative;
+        z-index: 1;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .mark {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: #c6ff5e;
+        color: #0a0e0c;
+        font-family: "Geist Mono Variable", monospace;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.08em;
+      }
+
+      .wordmark {
+        font-family: "Geist Mono Variable", monospace;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .wordmark .accent {
+        color: #c6ff5e;
+      }
+
+      .badge {
+        margin-left: auto;
+        border: 1px solid rgba(230, 240, 226, 0.2);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-family: "Geist Mono Variable", monospace;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        color: #93a194;
+      }
+
+      main {
+        margin-top: 24px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Geist Mono Variable", monospace;
+        font-size: 13px;
+        letter-spacing: 0.22em;
+        color: #93a194;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #c6ff5e;
+        box-shadow: 0 0 14px rgba(198, 255, 94, 0.8);
+      }
+
+      h1 {
+        margin: 24px 0 0;
+        font-size: 104px;
+        line-height: 1.02;
+        font-weight: 650;
+        letter-spacing: -0.055em;
+      }
+
+      h1 span {
+        display: block;
+        color: #c6ff5e;
+      }
+
+      p {
+        margin: 22px 0 0;
+        max-width: 620px;
+        font-size: 22px;
+        line-height: 1.55;
+        color: #93a194;
+      }
+
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(230, 240, 226, 0.12);
+        padding-top: 18px;
+        font-family: "Geist Mono Variable", monospace;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        color: #6f7d72;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="glow"></div>
+      <div class="glow-two"></div>
+
+      <header>
+        <div class="mark">LM</div>
+        <div class="wordmark">luoshengming<span class="accent">.lab</span></div>
+        <div class="badge">STATIC / NO SERVER</div>
+      </header>
+
+      <main>
+        <div class="eyebrow">LAB / 001 — STATIC EXPERIMENTS</div>
+        <h1>小工具，<span>硬边角。</span></h1>
+        <p>一个放小工具、交互实验和未完成想法的工作台。</p>
+      </main>
+
+      <footer>
+        <span>SVELTEKIT 3 · SVELTE 5 · ADAPTER-STATIC</span>
+        <span>LUOSHENGMING.COM.CN</span>
+      </footer>
+    </div>
+  </body>
+</html>
