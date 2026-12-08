@@ -1,7 +1,10 @@
 <script lang="ts">
   import { ArrowLeft, Copy, RotateCcw, Shuffle } from "@lucide/svelte";
   import { resolve } from "$app/paths";
+  import { fade } from "svelte/transition";
+  import { toast } from "svelte-sonner";
   import SEO from "#lib/components/SEO.svelte";
+  import RangeField from "#lib/components/RangeField.svelte";
 
   const palette = [
     "#c6ff5e",
@@ -16,7 +19,6 @@
   let colorA = $state("#c6ff5e");
   let colorB = $state("#5ee7ff");
   let blur = $state(40);
-  let copied = $state(false);
 
   const gradient = $derived(
     `linear-gradient(${Number(angle)}deg, ${colorA}, ${colorB})`,
@@ -47,10 +49,9 @@
   async function copy() {
     try {
       await navigator.clipboard.writeText(css);
-      copied = true;
-      setTimeout(() => (copied = false), 1500);
+      toast.success("CSS 已复制");
     } catch {
-      copied = false;
+      toast.error("复制失败，请手动选择 CSS");
     }
   }
 </script>
@@ -90,7 +91,7 @@
       ></div>
       <div class="preview-grid absolute inset-0 opacity-40"></div>
       <div
-        class="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-lg border border-white/20 bg-black/20 px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white backdrop-blur-sm"
+        class="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-lg border border-white/20 bg-black/60 px-3 py-2 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-white backdrop-blur-sm"
       >
         <span>LIVE PREVIEW</span>
         <span>{angle}° / {blur}px</span>
@@ -100,35 +101,8 @@
     <div class="lab-panel p-5">
       <p class="lab-label">CONTROLS</p>
 
-      <label class="mt-5 block">
-        <span
-          class="flex items-center justify-between font-mono text-[0.62rem] text-muted-foreground"
-        >
-          ANGLE <span>{angle}°</span>
-        </span>
-        <input
-          class="mt-2 w-full accent-[var(--primary)]"
-          type="range"
-          min="0"
-          max="360"
-          bind:value={angle}
-        />
-      </label>
-
-      <label class="mt-5 block">
-        <span
-          class="flex items-center justify-between font-mono text-[0.62rem] text-muted-foreground"
-        >
-          BLUR <span>{blur}px</span>
-        </span>
-        <input
-          class="mt-2 w-full accent-[var(--primary)]"
-          type="range"
-          min="0"
-          max="90"
-          bind:value={blur}
-        />
-      </label>
+      <RangeField label="ANGLE" bind:value={angle} min={0} max={360} unit="°" />
+      <RangeField label="BLUR" bind:value={blur} min={0} max={90} unit="px" />
 
       <div class="mt-5 grid grid-cols-2 gap-3">
         <label class="font-mono text-[0.62rem] text-muted-foreground">
@@ -158,21 +132,18 @@
         </button>
         <button type="button" class="lab-button" onclick={copy}>
           <Copy class="size-3.5" />
-          {copied ? "已复制" : "复制 CSS"}
+          复制 CSS
         </button>
       </div>
 
-      <p
-        class="mt-4 font-mono text-[0.6rem] text-muted-foreground"
-        aria-live="polite"
-      >
-        {copied ? "已复制到剪贴板" : "纯 CSS，无图片"}
+      <p class="mt-4 font-mono text-[0.6rem] text-muted-foreground">
+        纯 CSS，无图片
       </p>
     </div>
   </div>
 
   <div class="mt-8">
     <p class="lab-label mb-2">CSS OUTPUT</p>
-    <pre class="code-output">{css}</pre>
+    <pre class="code-output" transition:fade={{ duration: 120 }}>{css}</pre>
   </div>
 </section>

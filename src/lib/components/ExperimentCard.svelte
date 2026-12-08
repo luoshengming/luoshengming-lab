@@ -21,6 +21,14 @@
   );
 </script>
 
+{#snippet statusDot(active: boolean)}
+  <span
+    class="size-1.5 rounded-full bg-current"
+    class:animate-pulse={active}
+    aria-hidden="true"
+  ></span>
+{/snippet}
+
 <svelte:element
   this={href ? "a" : "div"}
   {href}
@@ -37,12 +45,7 @@
     <span
       class="flex items-center gap-1.5 font-mono text-[0.58rem] uppercase tracking-[0.18em] {statusClass}"
     >
-      <span
-        class="size-1.5 rounded-full bg-current {status === 'LIVE'
-          ? 'animate-pulse'
-          : ''}"
-        aria-hidden="true"
-      ></span>
+      {@render statusDot(status === "LIVE")}
       {status}
     </span>
   </div>

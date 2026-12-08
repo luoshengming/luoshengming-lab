@@ -1,5 +1,7 @@
 # luoshengming lab
 
+> 本仓库是私有工作区的发布快照；改动在上游完成，随发布提交带出。
+
 `luoshengming.com.cn` 上的 Lab / 工作台：放小工具、交互实验和还没想清楚的东西。纯静态 SvelteKit 站点，托管在 GitHub Pages，没有服务器。
 
 这是三个域名里的第三套实验：
@@ -10,25 +12,30 @@
 
 ## 技术栈
 
-| 层     | 选型                                           | 版本           |
-| ------ | ---------------------------------------------- | -------------- |
-| 框架   | SvelteKit（静态输出）                          | 3.4.1          |
-| UI     | Svelte（runes）                                | 5.59.2         |
-| 语言   | TypeScript（严格模式）                         | 6.0.3          |
-| 构建   | Vite                                           | 8.4.0          |
-| 样式   | Tailwind CSS 4                                 | 4.3.5          |
-| 适配器 | `@sveltejs/adapter-static`                     | 4.0.1          |
-| 图标   | `@lucide/svelte`                               | 1.82.0         |
-| 字体   | Geist / Geist Mono（Fontsource，本地自托管）   | 5.3.0          |
-| 规范   | Biome（JS/TS/CSS/JSON）+ Prettier（`.svelte`） | 2.6.9 / 3.10.1 |
-| 包管理 | pnpm                                           | 12.23.0        |
-| 部署   | GitHub Pages（GitHub Actions）                 | -              |
+| 层      | 选型                                           | 版本            |
+| ------- | ---------------------------------------------- | --------------- |
+| 框架    | SvelteKit（静态输出）                          | 3.5.1           |
+| UI      | Svelte（runes）                                | 5.60.2          |
+| 语言    | TypeScript（严格模式）                         | 6.0.3           |
+| 构建    | Vite                                           | 8.4.1           |
+| 样式    | Tailwind CSS 4                                 | 4.3.5           |
+| 适配器  | `@sveltejs/adapter-static`                     | 4.0.1           |
+| 编辑器  | CodeMirror 6                                   | 6.0.2           |
+| 校验    | Ajv + jsonc-parser                             | 8.20 / 3.3      |
+| UI 原语 | `bits-ui`                                      | 2.24.0          |
+| Toast   | `svelte-sonner`                                | 1.2.3           |
+| PWA     | `@vite-pwa/sveltekit`                          | 2.0.6           |
+| 图标    | `@lucide/svelte`                               | 1.88.0          |
+| 字体    | Geist / Geist Mono（Fontsource，本地自托管）   | 5.3.1           |
+| 规范    | Biome（JS/TS/CSS/JSON）+ Prettier（`.svelte`） | 2.6.10 / 3.10.2 |
+| 包管理  | pnpm                                           | 12.26.0         |
+| 部署    | GitHub Pages（GitHub Actions）                 | -               |
 
-> SvelteKit 3 的配置在 `vite.config.ts` 的 `sveltekit()` 里，不再使用 `svelte.config.js`。内部模块用 `#lib`，`$lib` 已被移除。
+> SvelteKit 3 的配置在 `vite.config.ts` 的 `withPwa(...)` 里，不再使用 `svelte.config.js`。内部模块用 `#lib`，`$lib` 已被移除。
 
 ## 本地开发
 
-要求 Node.js >= 22.23.4。
+要求 Node.js >= 26.14.0。
 
 ```bash
 pnpm install
@@ -43,8 +50,8 @@ pnpm format     # biome check --write + prettier --write "**/*.svelte"
 如果本机没有可用的 pnpm（Node 25 起不再随附 Corepack）：
 
 ```bash
-npx --yes pnpm@12.23.0 install
-npx --yes pnpm@12.23.0 dev
+npx --yes pnpm@12.26.0 install
+npx --yes pnpm@12.26.0 dev
 ```
 
 ## 目录结构

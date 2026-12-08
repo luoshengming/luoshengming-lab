@@ -1,99 +1,103 @@
 # AGENTS.md
 
-本仓库是 `luoshengming.com.cn` 上的 Lab / 工作台，也是三个站点里的第三套技术实验。修改代码前请先读完本文件。
+This repository hosts the Lab / workbench at `luoshengming.com.cn` and is the third technical experiment among the three sites. Read this file before changing code.
 
-## 技术栈
+## Tech stack
 
-- SvelteKit 3（静态输出、prerender、adapter-static）
-- Svelte 5（runes：`$state`、`$derived`、`$props`）
-- TypeScript 6（严格模式；SvelteKit 3 peer 仍是 ^6，不要升 7）
+- SvelteKit 3 (static output, prerender, adapter-static)
+- Svelte 5 (runes: `$state`, `$derived`, `$props`)
+- TypeScript 6 (strict mode; SvelteKit 3's peer range is still ^6, so do not upgrade to 7)
 - Vite 8 + Tailwind CSS 4 + `@tailwindcss/vite`
-- `@lucide/svelte` 图标；Fontsource 自托管 Geist / Geist Mono
-- Biome 负责 JS/TS/CSS/JSON；Prettier + `prettier-plugin-svelte` 负责 `.svelte`
-- pnpm 12；Node >= 22.23.4
+- `@lucide/svelte` icons; self-hosted Geist / Geist Mono through Fontsource
+- Biome for JS/TS/CSS/JSON; Prettier + `prettier-plugin-svelte` for `.svelte`
+- Vitest 5 + Testing Library for unit tests; Playwright for E2E smoke tests
+- pnpm 12; Node >= 26.14.0
 
-依赖策略：优先 latest，但以 SvelteKit 3 的 peer range 为准。`pnpm-workspace.yaml` 的 `minimumReleaseAge: 0` 是刻意配置；升级后必须跑完整检查。
+Dependency policy: prefer latest releases, subject to SvelteKit 3's peer range. `minimumReleaseAge: 0` in `pnpm-workspace.yaml` is intentional; run the complete checks after every upgrade.
 
-## 常用命令
+## Common commands
 
 ```bash
 pnpm dev        # vite dev
-pnpm build      # 静态输出到 build/
-pnpm preview    # 预览 build/
+pnpm build      # Static output to build/
+pnpm preview    # Preview build/
+pnpm test       # Vitest unit tests
+pnpm test:e2e   # Playwright smoke tests
 pnpm check      # svelte-check
 pnpm lint       # biome check + prettier --check "**/*.svelte"
 pnpm format     # biome check --write + prettier --write "**/*.svelte"
 ```
 
-如果本机没有 pnpm，使用 `npx --yes pnpm@12.23.0 <command>`。Node 25 起不再随附 Corepack，不要推荐 `corepack pnpm`。
+If pnpm is unavailable locally, use `npx --yes pnpm@12.26.0 <command>`. Node 25 and later no longer ship Corepack; do not recommend `corepack pnpm`.
 
-提交前至少跑：
+Run at least these commands before committing:
 
 ```bash
 pnpm lint
 pnpm check
+pnpm test
 pnpm build
 ```
 
-## 架构约束（重要）
+## Architectural constraints (important)
 
-- 纯静态站点：保持 `adapter-static` 和 `prerender = true`，禁止引入运行时 SSR、`+server.ts` API、form actions 或任何服务端依赖。
-- 需要服务端能力时，换 Cloudflare/Vercel adapter，不要试图在 GitHub Pages 上跑。
-- SvelteKit 3 的配置在 `vite.config.ts` 的 `sveltekit()` 里；**不要**新建 `svelte.config.js`。
-- 内部模块用 `#lib`（package.json 的 imports）；`$lib` 在 SvelteKit 3 已移除。
-- 内部链接用 `$app/paths` 的 `resolve()`，静态资源用 `asset()`；不要手拼 base path。
-- 当前 URL 用 `$app/state` 的 `page.url`；不要用旧 stores。
-- 页面必须能在构建时预渲染；新增动态路由要提供 `entries` 或改为静态页面。
-- 工具页是纯前端：不要上传用户输入，不要调用外部 API。
-- 主题初始化脚本必须放在 `app.html` 的 `<head>`，无 FOUC；主题切换按钮在无 JS 时隐藏。
+- Fully static site: keep `adapter-static` and `prerender = true`; never introduce runtime SSR, `+server.ts` APIs, form actions, or any server-side dependency.
+- If server-side capability is required, switch to a Cloudflare/Vercel adapter instead of trying to run it on GitHub Pages.
+- SvelteKit 3 configuration belongs in `sveltekit()` inside `vite.config.ts`; **never** create `svelte.config.js`.
+- Use `#lib` for internal modules (the package.json imports field); `$lib` was removed in SvelteKit 3.
+- Use `resolve()` from `$app/paths` for internal links and `asset()` for static assets; never construct base paths manually.
+- Use `page.url` from `$app/state` for the current URL; do not use legacy stores.
+- Every page must be prerenderable at build time; new dynamic routes must provide `entries` or be changed to static pages.
+- Tool pages are frontend-only: never upload user input or call external APIs.
+- The theme initialization script must run in `<head>` of `app.html` without FOUC; hide the theme toggle when JS is unavailable.
 
-## 代码组织
+## Code organization
 
-- `src/lib/site.ts`：站点元信息、姊妹站链接。
-- `src/lib/components/`：Header、Footer、SEO、ExperimentCard、ThemeToggle、GitHubIcon。
-- `src/routes/+layout.ts`：`prerender` 与 `trailingSlash`。
-- `src/routes/+layout.svelte`：字体、全局 CSS、Header/Footer、skip link。
-- `src/routes/tools/json/`：JSON 工具（Svelte 5 runes）。
-- `src/routes/lab/css/`：CSS 渐变实验。
-- `src/app.css`：设计 token、lab 组件样式、preview grid、reduced motion。
-- `static/`：favicon、og.png、robots、sitemap、`.nojekyll`；`CNAME` 在 DNS 生效后加入。
+- `src/lib/site.ts`: site metadata and sister-site links.
+- `src/lib/components/`: Header, Footer, SEO, ExperimentCard, ThemeToggle, and GitHubIcon.
+- `src/routes/+layout.ts`: `prerender` and `trailingSlash`.
+- `src/routes/+layout.svelte`: fonts, global CSS, Header/Footer, and skip link.
+- `src/routes/tools/json/`: JSON tools using Svelte 5 runes.
+- `src/routes/lab/css/`: CSS gradient experiments.
+- `src/app.css`: design tokens, lab component styles, preview grid, and reduced motion.
+- `static/`: favicon, og.png, robots, sitemap, `.nojekyll`; add `CNAME` only after DNS takes effect.
 
-## SEO / 可访问性
+## SEO / accessibility
 
-- 每个页面通过 `SEO.svelte` 设置唯一 `<title>`、description、canonical、OG/Twitter 和 JSON-LD。
-- 每个页面只允许一个 `<h1>`。
-- 图标链接必须有可访问名称；纯装饰 SVG 加 `aria-hidden="true"`。
-- 保持键盘可达：focus ring、skip link、移动端 `<details>` 菜单。
-- 颜色对比度至少 4.5:1；小号 mono 文本不要用低透明度。
-- 动画尊重 `prefers-reduced-motion`；工具页在无 JS 时仍应显示标题和说明。
+- Every page sets a unique `<title>`, description, canonical, OG/Twitter metadata, and JSON-LD through `SEO.svelte`.
+- Each page may have only one `<h1>`.
+- Icon links must have accessible names; purely decorative SVGs need `aria-hidden="true"`.
+- Preserve keyboard access: visible focus ring, skip link, and keyboard-operable mobile `<details>` menus.
+- Maintain at least 4.5:1 contrast for body text; avoid excessively low opacity for small monospace text.
+- Respect `prefers-reduced-motion`; tool pages must still show their titles and descriptions without JS.
 
-## 设计约定
+## Design conventions
 
-- 深色优先的 Lab / 工作台风格：近黑背景、lime/cyan 信号色、网格、等宽标签。
-- 浅色模式完整可用；颜色只使用 `src/app.css` 的 token。
-- 标题用 sans（Geist），标签/代码/元信息用 mono（Geist Mono）。
-- 容器 `max-w-6xl`；工具面板保持 `lab-panel` / `lab-button` / `lab-input` 的一致性。
-- 不引入动画库；交互优先用 Svelte 状态和 CSS。
+- Dark-first Lab / workbench style: near-black background, lime/cyan signal colors, grids, and monospace labels.
+- The light mode must remain fully functional; use only tokens from `src/app.css`.
+- Headings use sans (Geist); labels, code, and metadata use mono (Geist Mono).
+- Containers use `max-w-6xl`; tool panels preserve the consistency of `lab-panel` / `lab-button` / `lab-input`.
+- Do not introduce an animation library; prefer Svelte state and CSS for interaction.
 
-## 格式化与检查
+## Formatting and checks
 
-- `.svelte` 由 Prettier 负责；不要用 Biome 的 Svelte formatter（实验性）。
-- Biome 负责 TS/JS/CSS/JSON；`.svelte` 已从 Biome 的检查范围排除。
-- 不要提交 `build/`、`.svelte-kit/`、`node_modules/`。
-- 依赖升级后跑 `pnpm lint && pnpm check && pnpm build`。
+- Prettier owns `.svelte`; do not use Biome's Svelte formatter (it is experimental).
+- Biome handles TS/JS/CSS/JSON; `.svelte` is deliberately excluded from Biome checks.
+- Never commit `build/`, `.svelte-kit/`, or `node_modules/`.
+- After upgrading dependencies, run `pnpm lint && pnpm check && pnpm build`.
 
-## 部署与域名
+## Deployment and domains
 
-- push 到 `main` 触发 `.github/workflows/deploy.yml`，构建并部署到 GitHub Pages。
-- `actions/configure-pages` 提供 `base_path`，通过 `BASE_PATH` 注入构建；自定义域名生效后为空。
-- 预览地址：`https://luoshengming.github.io/luoshengming-lab/`。
-- 自定义域名 `luoshengming.com.cn`：DNS 的 `@`/`www` CNAME 指向 `luoshengming.github.io`；DNS 生效后再加 `static/CNAME` 并设置 Pages Custom domain。
-- 不要提交密钥、`.env`、本地路径或私有项目数据。
+- Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys to GitHub Pages.
+- `actions/configure-pages` supplies `base_path`, injected into the build through `BASE_PATH`; it becomes empty after the custom domain takes effect.
+- Preview URL: `https://luoshengming.github.io/luoshengming-lab/`.
+- Custom domain `luoshengming.com.cn`: point both `@` and `www` DNS CNAME records to `luoshengming.github.io`; add `static/CNAME` and configure the Pages custom domain only after DNS takes effect.
+- Never commit secrets, `.env`, local paths, or private project data.
 
-## 与另外两个站点的关系
+## Relationship to the other two sites
 
-- `.com` Next.js 16：应用 / 主站。
-- `.cn` Astro 7：内容 / 数字花园。
-- `.com.cn` SvelteKit 3：Lab / 工具。
-- 三个站点不共享运行时；保持内容/链接的相互引用即可。
-- 不要把 Astro 的组件或 Next 的模式直接搬进来；按 SvelteKit 3 的惯用法写。
+- `.com` — Next.js 16: application / main site.
+- `.cn` — Astro 7: content / digital garden.
+- `.com.cn` — SvelteKit 3: Lab / tools.
+- The three sites do not share a runtime; mutual content and link references are sufficient.
+- Do not copy Astro components or Next.js patterns directly into this project; follow SvelteKit 3 idioms.

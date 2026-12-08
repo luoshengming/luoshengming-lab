@@ -1,3 +1,4 @@
+@import "./tokens.generated.css";
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
@@ -26,49 +27,6 @@
   --color-lime: var(--lime);
   --color-cyan: var(--cyan);
   --color-amber: var(--amber);
-}
-
-:root {
-  color-scheme: light;
-  --background: #f2f0e8;
-  --foreground: #121511;
-  --card: #fbf9f2;
-  --card-foreground: #121511;
-  --muted: #e5e0d3;
-  --muted-foreground: #5f655b;
-  --border: #d3cec0;
-  --primary: #2f6b3f;
-  --primary-foreground: #f7f5ee;
-  --accent: #0e8f9e;
-  --accent-foreground: #f7f5ee;
-  --ring: #2f6b3f;
-  --lime: #b8f24a;
-  --cyan: #0e8f9e;
-  --amber: #b7791f;
-  --grid: rgba(18, 21, 17, 0.07);
-  --glow: rgba(47, 107, 63, 0.12);
-  --radius: 0.75rem;
-}
-
-.dark {
-  color-scheme: dark;
-  --background: #0a0e0c;
-  --foreground: #e6f0e2;
-  --card: #101713;
-  --card-foreground: #e6f0e2;
-  --muted: #151d18;
-  --muted-foreground: #93a194;
-  --border: #263229;
-  --primary: #c6ff5e;
-  --primary-foreground: #0a0e0c;
-  --accent: #5ee7ff;
-  --accent-foreground: #061014;
-  --ring: #c6ff5e;
-  --lime: #c6ff5e;
-  --cyan: #5ee7ff;
-  --amber: #ffb86b;
-  --grid: rgba(230, 240, 226, 0.07);
-  --glow: rgba(198, 255, 94, 0.12);
 }
 
 @layer base {

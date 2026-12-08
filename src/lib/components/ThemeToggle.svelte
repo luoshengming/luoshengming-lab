@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Moon, Sun } from "@lucide/svelte";
   import { onMount } from "svelte";
+  import { setTheme } from "#lib/theme.svelte.js";
 
   function updateLabel() {
     const dark = document.documentElement.classList.contains("dark");
@@ -16,6 +17,7 @@
     const dark = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", dark);
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+    setTheme(dark ? "dark" : "light");
     try {
       localStorage.setItem("theme", dark ? "dark" : "light");
     } catch {
@@ -24,7 +26,12 @@
     updateLabel();
   }
 
-  onMount(updateLabel);
+  onMount(() => {
+    updateLabel();
+    setTheme(
+      document.documentElement.classList.contains("dark") ? "dark" : "light",
+    );
+  });
 </script>
 
 <button
