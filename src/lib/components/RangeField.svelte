@@ -10,15 +10,17 @@
   let { label, value = $bindable(0), min, max, unit = "" }: Props = $props();
 </script>
 
-<label class="mt-5 block">
+<label class="mt-4 block">
   <span
-    class="flex items-center justify-between font-mono text-[0.62rem] text-muted-foreground"
+    class="flex items-center justify-between text-sm font-medium text-foreground"
   >
     {label}
-    <span aria-hidden="true">{value}{unit}</span>
+    <span aria-hidden="true" class="tabular-nums text-muted-foreground">
+      {value}{unit}
+    </span>
   </span>
   <input
-    class="mt-2 w-full accent-[var(--primary)]"
+    class="mt-1 h-11 w-full accent-[var(--primary)]"
     type="range"
     aria-label={label}
     aria-valuetext={`${value}${unit}`}

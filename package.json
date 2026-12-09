@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:static": "node --test scripts/static.test.mjs",
     "knip": "knip",
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -35,6 +36,7 @@
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^26.6.11",
     "@vite-pwa/sveltekit": "^2.0.6",
+    "@vitest/coverage-v8": "5.1.2",
     "jsdom": "^31.0.1",
     "knip": "^6.53.0",
     "magicast": "^0.5.5",
@@ -53,11 +55,14 @@
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/language": "6.13.1",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "1.2.5",
     "ajv": "^8.20.0",
     "bits-ui": "^2.24.0",
     "codemirror": "^6.0.2",
+    "decimal.js": "10.6.0",
     "jsonc-parser": "^3.3.1",
     "svelte-sonner": "^1.2.3"
   }

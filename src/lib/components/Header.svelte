@@ -1,101 +1,120 @@
 <script lang="ts">
-  import { Menu, X } from "@lucide/svelte";
-  import { resolve } from "$app/paths";
+  import { Compass, FlaskConical, Grid2x2, Info } from "@lucide/svelte";
   import { page } from "$app/state";
-  import GitHubIcon from "#lib/components/GitHubIcon.svelte";
-  import ThemeToggle from "#lib/components/ThemeToggle.svelte";
-  import { site } from "../site";
+  import { pageHref } from "#lib/links.ts";
+  import ThemeToggle from "./ThemeToggle.svelte";
+  import GlobalSearch from "./GlobalSearch.svelte";
+  import BrandMark from "./BrandMark.svelte";
 
   const nav = [
-    { label: "LAB", route: "/", href: resolve("/") },
-    { label: "ABOUT", route: "/about", href: resolve("/about") },
-  ];
+    { label: "工作台", route: "/", icon: Compass },
+    { label: "资源导航", route: "/resources", icon: Grid2x2 },
+    { label: "项目库", route: "/projects", icon: FlaskConical },
+    { label: "关于", route: "/about", icon: Info },
+  ] as const;
 
-  const isActive = (route: string) => page.route.id === route;
+  const current = $derived(
+    page.route.id?.startsWith("/tools/") || page.route.id?.startsWith("/lab/")
+      ? "/projects"
+      : page.route.id,
+  );
 </script>
 
-<header
-  class="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-xl"
->
-  <div
-    class="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8"
-  >
+{#snippet destinations()}
+  {#each nav as item (item.route)}
     <a
-      href={resolve("/")}
-      class="group flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+      href={pageHref(item.route)}
+      aria-current={current === item.route
+        ? page.route.id === item.route
+          ? "page"
+          : "location"
+        : undefined}
     >
-      <span
-        class="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-sm transition-transform duration-300 group-hover:-rotate-6"
-      >
-        <span class="font-mono text-[0.58rem] font-bold tracking-[-0.05em]">
-          LM
-        </span>
-      </span>
-      <span class="font-mono text-xs font-semibold tracking-[0.08em]">
-        luoshengming<span class="text-primary">.lab</span>
+      <item.icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>
+        {item.label}
       </span>
     </a>
-
-    <nav class="hidden items-center gap-1 md:flex" aria-label="主导航">
-      {#each nav as item (item.href)}
-        <a
-          href={item.href}
-          aria-current={isActive(item.route) ? "page" : undefined}
-          class="rounded-lg px-3 py-2 font-mono text-[0.68rem] tracking-[0.16em] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground"
-        >
-          {item.label}
-        </a>
-      {/each}
+  {/each}
+{/snippet}
+<header class="site-header glass-chrome">
+  <div class="site-frame site-toolbar">
+    <a class="brand" href={pageHref("/")} aria-label="Luo Lab 工作台">
+      <BrandMark />Luo Lab
+    </a>
+    <nav class="site-sections desktop-nav" aria-label="主导航">
+      {@render destinations()}
     </nav>
-
-    <div class="flex items-center gap-1">
-      <a
-        href={site.author.github}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="GitHub"
-        title="GitHub"
-        class="inline-flex size-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <GitHubIcon class="size-4" />
-      </a>
-      <ThemeToggle />
-
-      <details class="group relative md:hidden">
-        <summary
-          class="grid size-9 cursor-pointer list-none place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden"
-          title="菜单"
-        >
-          <span class="sr-only group-open:hidden">打开菜单</span>
-          <span class="sr-only hidden group-open:block">关闭菜单</span>
-          <Menu class="size-4 group-open:hidden" />
-          <X class="hidden size-4 group-open:block" />
-        </summary>
-        <div
-          class="absolute right-0 top-[calc(100%+0.75rem)] w-56 overflow-hidden rounded-xl border border-border/80 bg-card p-2 shadow-xl shadow-black/20"
-        >
-          <nav class="flex flex-col gap-0.5" aria-label="移动端导航">
-            {#each nav as item (item.href)}
-              <a
-                href={item.href}
-                aria-current={isActive(item.route) ? "page" : undefined}
-                class="rounded-lg px-3 py-2.5 font-mono text-[0.68rem] tracking-[0.16em] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                {item.label}
-              </a>
-            {/each}
-            <a
-              href={site.author.github}
-              target="_blank"
-              rel="noreferrer"
-              class="flex items-center gap-2 rounded-lg px-3 py-2.5 font-mono text-[0.68rem] tracking-[0.16em] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <GitHubIcon class="size-4" />
-              GITHUB
-            </a>
-          </nav>
-        </div>
-      </details>
-    </div>
+    <div class="site-tools"><GlobalSearch /><ThemeToggle /></div>
   </div>
 </header>
+<nav class="mobile-tabs glass-chrome" aria-label="移动端导航">
+  {@render destinations()}
+</nav>
+
+<style>
+  .site-header {
+    padding-top: env(safe-area-inset-top);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    width: fit-content;
+    min-height: 44px;
+    font-size: 1.28rem;
+    font-weight: 710;
+    letter-spacing: -0.06em;
+  }
+  .desktop-nav,
+  .mobile-tabs {
+    display: flex;
+    align-items: center;
+  }
+  .desktop-nav a :global(svg) {
+    display: none;
+  }
+  .mobile-tabs {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .desktop-nav {
+      display: none;
+    }
+    .mobile-tabs {
+      position: fixed;
+      z-index: 41;
+      display: flex;
+      justify-content: space-evenly;
+      inset: auto max(12px, env(safe-area-inset-right))
+        calc(0.55rem + env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      max-width: 27rem;
+      margin-inline: auto;
+      padding: 5px;
+      border: 1px solid var(--border);
+      border-radius: 1.6rem;
+      box-shadow: var(--floating-shadow);
+    }
+    .mobile-tabs a {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 46px;
+      border-radius: 1.2rem;
+      font-weight: 550;
+      font-size: 0.69rem;
+      color: var(--muted-foreground);
+    }
+    .mobile-tabs a[aria-current] {
+      color: var(--primary);
+      background: var(--selected);
+    }
+  }
+</style>

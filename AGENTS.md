@@ -23,6 +23,7 @@ pnpm build      # Static output to build/
 pnpm preview    # Preview build/
 pnpm test       # Vitest unit tests
 pnpm test:e2e   # Playwright smoke tests
+pnpm test:static # Static 404 and offline navigation, after pnpm build
 pnpm check      # svelte-check
 pnpm lint       # biome check + prettier --check "**/*.svelte"
 pnpm format     # biome check --write + prettier --write "**/*.svelte"
@@ -45,7 +46,7 @@ pnpm build
 - If server-side capability is required, switch to a Cloudflare/Vercel adapter instead of trying to run it on GitHub Pages.
 - SvelteKit 3 configuration belongs in `sveltekit()` inside `vite.config.ts`; **never** create `svelte.config.js`.
 - Use `#lib` for internal modules (the package.json imports field); `$lib` was removed in SvelteKit 3.
-- Use `resolve()` from `$app/paths` for internal links and `asset()` for static assets; never construct base paths manually.
+- Use `pageHref()` from `#lib/links.ts` for internal page links; it resolves the route against the base and adds the trailing slash the static export and offline precache require. Use `asset()` for static assets; never construct base paths manually.
 - Use `page.url` from `$app/state` for the current URL; do not use legacy stores.
 - Every page must be prerenderable at build time; new dynamic routes must provide `entries` or be changed to static pages.
 - Tool pages are frontend-only: never upload user input or call external APIs.
@@ -53,12 +54,11 @@ pnpm build
 
 ## Code organization
 
-- `src/lib/site.ts`: site metadata and sister-site links.
-- `src/lib/components/`: Header, Footer, SEO, ExperimentCard, ThemeToggle, and GitHubIcon.
-- `src/routes/+layout.ts`: `prerender` and `trailingSlash`.
-- `src/routes/+layout.svelte`: fonts, global CSS, Header/Footer, and skip link.
-- `src/routes/tools/json/`: JSON tools using Svelte 5 runes.
-- `src/routes/lab/css/`: CSS gradient experiments.
+- `src/lib/site.ts`: site metadata and sister-site links; `src/lib/links.ts`: the trailing-slash link helper.
+- `src/lib/catalog.ts`: project metadata for the workbench selection, project library, search, and detail headings; `src/lib/resources.ts`: resource categories and links.
+- `src/lib/components/`: site chrome (Header, Footer, ThemeToggle, GlobalSearch), SEO, and the project/resource/terrain UI.
+- `src/routes/+layout.ts`: `prerender` and `trailingSlash`; `src/routes/+layout.svelte`: fonts, global CSS, Header/Footer, and skip link.
+- `src/routes/`: home, `about/`, `projects/`, `resources/`, `tools/json/`, `lab/css/`, `lab/terrain/`, and the static `404.html` route. The JSON tool analyzes large documents in `src/lib/json-analysis.worker.ts` with a main-thread fallback.
 - `src/app.css`: design tokens, lab component styles, preview grid, and reduced motion.
 - `static/`: favicon, og.png, robots, sitemap, `.nojekyll`; add `CNAME` only after DNS takes effect.
 
@@ -67,16 +67,16 @@ pnpm build
 - Every page sets a unique `<title>`, description, canonical, OG/Twitter metadata, and JSON-LD through `SEO.svelte`.
 - Each page may have only one `<h1>`.
 - Icon links must have accessible names; purely decorative SVGs need `aria-hidden="true"`.
-- Preserve keyboard access: visible focus ring, skip link, and keyboard-operable mobile `<details>` menus.
+- Preserve keyboard access: visible focus ring, skip link, and keyboard-operable destination links on desktop and mobile.
 - Maintain at least 4.5:1 contrast for body text; avoid excessively low opacity for small monospace text.
 - Respect `prefers-reduced-motion`; tool pages must still show their titles and descriptions without JS.
 
 ## Design conventions
 
-- Dark-first Lab / workbench style: near-black background, lime/cyan signal colors, grids, and monospace labels.
-- The light mode must remain fully functional; use only tokens from `src/app.css`.
-- Headings use sans (Geist); labels, code, and metadata use mono (Geist Mono).
-- Containers use `max-w-6xl`; tool panels preserve the consistency of `lab-panel` / `lab-button` / `lab-input`.
+- Follow Apple's Human Interface Guidelines for navigation hierarchy, adaptive layout, legibility, and touch targets. Use persistent bottom destinations on compact screens.
+- Default to the system appearance and support manual light and dark overrides. Use semantic theme tokens and an opaque fallback for navigation materials.
+- Prefer system sans for interface text, with Geist as a fallback. Use monospace for code.
+- Containers use `.site-frame` (72rem, shared shell); tool panels preserve the consistency of `lab-panel` / `lab-button` / `lab-input`.
 - Do not introduce an animation library; prefer Svelte state and CSS for interaction.
 
 ## Formatting and checks
@@ -89,9 +89,9 @@ pnpm build
 ## Deployment and domains
 
 - Pushing to `main` triggers `.github/workflows/deploy.yml`, which builds and deploys to GitHub Pages.
-- `actions/configure-pages` supplies `base_path`, injected into the build through `BASE_PATH`; it becomes empty after the custom domain takes effect.
-- Preview URL: `https://luoshengming.github.io/luoshengming-lab/`.
-- Custom domain `luoshengming.com.cn`: point both `@` and `www` DNS CNAME records to `luoshengming.github.io`; add `static/CNAME` and configure the Pages custom domain only after DNS takes effect.
+- `actions/configure-pages` supplies `base_path`, injected into the build through `BASE_PATH`; it is empty while the custom domain is active.
+- Preview URL `https://luoshengming.github.io/luoshengming-lab/` redirects to the custom domain.
+- Custom domain `luoshengming.com.cn` is configured through `static/CNAME` and the Pages custom domain; keep the `@` and `www` DNS records pointed at `luoshengming.github.io`.
 - Never commit secrets, `.env`, local paths, or private project data.
 
 ## Relationship to the other two sites

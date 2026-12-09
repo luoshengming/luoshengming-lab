@@ -1,7 +1,7 @@
 <script lang="ts">
   import { asset } from "$app/paths";
   import { page } from "$app/state";
-  import { site } from "../site";
+  import { canonicalPageUrl, site } from "../site";
 
   type Props = {
     title?: string;
@@ -20,9 +20,8 @@
   const pageTitle = $derived(
     title && title !== site.title ? `${title} · ${site.name}` : site.title,
   );
-  const canonicalUrl = $derived(new URL(page.url.pathname, site.url));
-  const canonical = $derived(canonicalUrl.toString());
-  const imageUrl = $derived(new URL(asset(image), canonicalUrl).toString());
+  const canonical = $derived(canonicalPageUrl(page.url.pathname, __APP_BASE__));
+  const imageUrl = $derived(new URL(image, site.url).toString());
   const jsonLd = $derived(
     JSON.stringify({
       "@context": "https://schema.org",
@@ -48,16 +47,6 @@
   {/if}
   <link rel="icon" type="image/svg+xml" href={asset("favicon.svg")} />
   <meta name="author" content={site.author.name} />
-  <meta
-    name="theme-color"
-    media="(prefers-color-scheme: light)"
-    content="#f2f0e8"
-  />
-  <meta
-    name="theme-color"
-    media="(prefers-color-scheme: dark)"
-    content="#0a0e0c"
-  />
   {#if noindex}
     <meta name="robots" content="noindex, nofollow" />
   {/if}

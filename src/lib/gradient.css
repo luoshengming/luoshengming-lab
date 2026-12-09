@@ -1,0 +1,23 @@
+.surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(
+    var(--gradient-angle),
+    var(--gradient-start),
+    var(--gradient-end)
+  );
+}
+
+.surface::after {
+  content: "";
+  position: absolute;
+  width: 50%;
+  aspect-ratio: 1;
+  left: 12%;
+  top: 12%;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--gradient-end) 65%, white);
+  filter: blur(var(--gradient-blur));
+}

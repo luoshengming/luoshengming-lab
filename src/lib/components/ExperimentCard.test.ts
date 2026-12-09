@@ -1,33 +1,26 @@
 import { render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
+import { projects } from "../catalog";
 import ExperimentCard from "./ExperimentCard.svelte";
 
 vi.mock("@lucide/svelte", async () => ({
-  ArrowUpRight: (await import("./__fixtures__/IconStub.svelte")).default,
+  ChevronRight: (await import("./__fixtures__/IconStub.svelte")).default,
 }));
 
-const props = {
-  description: "在浏览器里格式化、压缩和复制 JSON。",
-  index: "01",
-  status: "LIVE" as const,
-  tags: ["Svelte 5", "runes"],
-  title: "JSON Formatter",
-};
-
+const props = { project: projects.json, href: "/tools/json/" };
 describe("ExperimentCard", () => {
-  it("renders the experiment metadata", () => {
+  it("exposes the project title, category and destination", () => {
     render(ExperimentCard, { props });
-
     expect(
-      screen.getByRole("heading", { name: "JSON Formatter" }),
+      screen.getByRole("heading", { name: "JSON 格式化" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Svelte 5")).toBeInTheDocument();
-    expect(screen.getByText("LIVE")).toBeInTheDocument();
+    expect(screen.getByText("实用工具")).toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/tools/json/");
   });
 
-  it("renders a link when href is provided", () => {
-    render(ExperimentCard, { props: { ...props, href: "/tools/json/" } });
-
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/tools/json/");
+  it("keeps the destination available in list view", () => {
+    render(ExperimentCard, { props: { ...props, compact: true } });
+    expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
+    expect(screen.getByRole("link")).toHaveAccessibleName(/JSON 格式化/);
   });
 });

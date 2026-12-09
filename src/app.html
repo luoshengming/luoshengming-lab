@@ -2,8 +2,9 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="text-scale" content="scale" />
+    <meta name="theme-color" content="#f7f7fa" data-light="#f7f7fa" data-dark="#151518" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
@@ -12,14 +13,13 @@
     <script>
       (() => {
         document.documentElement.classList.add("js");
-        try {
-          const stored = localStorage.getItem("theme");
-          const dark = stored ? stored === "dark" : true;
-          document.documentElement.classList.toggle("dark", dark);
-          document.documentElement.dataset.theme = dark ? "dark" : "light";
-        } catch {
-          // Default theme is dark; storage is optional.
-        }
+        let stored;
+        try { stored = localStorage.getItem("theme"); } catch {}
+        const dark = stored === "dark" || (stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        const chrome = document.querySelector('meta[name="theme-color"]');
+        chrome.content = dark ? chrome.dataset.dark : chrome.dataset.light;
       })();
     </script>
     %sveltekit.head%

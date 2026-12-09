@@ -3,6 +3,7 @@
   "entry": [
     "src/routes/**/+*.svelte",
     "src/routes/**/+*.ts",
+    "src/lib/**/*.worker.ts",
     "e2e/**/*.ts",
     "src/app.html"
   ],

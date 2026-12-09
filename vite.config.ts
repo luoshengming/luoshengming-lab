@@ -20,11 +20,10 @@ export default defineConfig({
         adapter: adapter({
           pages: "build",
           assets: "build",
-          fallback: "404.html",
           precompress: false,
           strict: true,
         }),
-        paths: { base },
+        paths: { base, relative: false },
         prerender: {
           handleHttpError: ({ path, message }) => {
             if (path.endsWith("manifest.webmanifest")) return;
@@ -33,19 +32,25 @@ export default defineConfig({
         },
       },
       {
+        kit: { trailingSlash: "always" },
+        generateSW: {
+          navigateFallback: null,
+          globIgnores: ["prerendered/pages/404.html"],
+          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^group$/],
+        },
         registerType: "autoUpdate",
         injectRegister: false,
         devOptions: { enabled: false },
         manifest: {
-          name: "luoshengming lab",
-          short_name: "lab",
+          name: "Luo Lab 工作台",
+          short_name: "Luo Lab",
           description: "小工具、交互实验和未完成想法的工作台。",
           lang: "zh-CN",
           start_url: `${base}/`,
           scope: `${base}/`,
           display: "standalone",
-          theme_color: "#0a0e0c",
-          background_color: "#0a0e0c",
+          theme_color: "#f7f7fa",
+          background_color: "#f7f7fa",
           icons: [
             {
               src: `${base}/pwa-192x192.png`,
