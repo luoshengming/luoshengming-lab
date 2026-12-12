@@ -1,15 +1,42 @@
 <script lang="ts">
-  import type { Resource } from "#lib/resources.ts";
-  let { resource, large = false }: { resource: Resource; large?: boolean } =
-    $props();
-  const Icon = $derived(resource.icon);
+  import {
+    Braces,
+    CodeXml,
+    Contrast,
+    Feather,
+    FlaskConical,
+    Globe,
+    Layers3,
+    MonitorSmartphone,
+    Palette,
+    PenTool,
+    Type,
+  } from '@lucide/svelte';
+  import GitHubIcon from '#lib/components/GitHubIcon.svelte';
+  const icons = {
+    Layers3,
+    PenTool,
+    Feather,
+    Type,
+    CodeXml,
+    GitHubIcon,
+    MonitorSmartphone,
+    Globe,
+    Braces,
+    Palette,
+    FlaskConical,
+    Contrast,
+  };
+  import type { Resource } from '#lib/resources.ts';
+  let { resource, large = false }: { resource: Resource; large?: boolean } = $props();
+  const Icon = $derived(icons[resource.icon]);
 </script>
 
 <span class="app-icon {resource.color}" class:large aria-hidden="true">
-  {#if resource.id === "figma"}
+  {#if resource.id === 'figma'}
     <span class="figma-mark"><i></i><i></i><i></i><i></i><i></i></span>
-  {:else if resource.id === "mdn"}<b class="mdn-mark">m<span>_</span></b>
-  {:else if resource.id === "fonts"}<b class="font-mark">Aa</b>
+  {:else if resource.id === 'mdn'}<b class="mdn-mark">m<span>_</span></b>
+  {:else if resource.id === 'fonts'}<b class="font-mark">Aa</b>
   {:else}<Icon class="glyph" />{/if}
 </span>
 

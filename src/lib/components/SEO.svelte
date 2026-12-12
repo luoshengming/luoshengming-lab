@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { asset } from "$app/paths";
-  import { page } from "$app/state";
-  import { canonicalPageUrl, site } from "../site";
+  import { asset } from '$app/paths';
+  import { page } from '$app/state';
+  import { canonicalPageUrl, site } from '../site';
 
   type Props = {
     title?: string;
     description?: string;
-    image?: "og.png";
+    image?: 'og.png';
     noindex?: boolean;
   };
 
   let {
     title,
     description = site.description,
-    image = "og.png",
+    image = 'og.png',
     noindex = false,
   }: Props = $props();
 
@@ -24,14 +24,14 @@
   const imageUrl = $derived(new URL(image, site.url).toString());
   const jsonLd = $derived(
     JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "WebSite",
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
       name: site.title,
       url: site.url,
       description: site.description,
       inLanguage: site.locale,
       author: {
-        "@type": "Person",
+        '@type': 'Person',
         name: site.author.name,
         url: site.author.github,
       },
@@ -45,7 +45,7 @@
   {#if !noindex}
     <link rel="canonical" href={canonical} />
   {/if}
-  <link rel="icon" type="image/svg+xml" href={asset("favicon.svg")} />
+  <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
   <meta name="author" content={site.author.name} />
   {#if noindex}
     <meta name="robots" content="noindex, nofollow" />

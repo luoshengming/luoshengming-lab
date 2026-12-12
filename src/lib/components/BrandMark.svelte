@@ -29,4 +29,15 @@
     top: 2px;
     background: linear-gradient(135deg, #d9dcff, #a99df4);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    i {
+      transition: translate 240ms cubic-bezier(0.2, 0.85, 0.3, 1.3);
+    }
+    :global(.brand:is(:hover, :focus-visible)) i:first-child {
+      translate: 0 3px;
+    }
+    :global(.brand:is(:hover, :focus-visible)) i:last-child {
+      translate: 0 -3px;
+    }
+  }
 </style>

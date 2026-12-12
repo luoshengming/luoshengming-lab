@@ -7,13 +7,11 @@
     unit?: string;
   };
 
-  let { label, value = $bindable(0), min, max, unit = "" }: Props = $props();
+  let { label, value = $bindable(0), min, max, unit = '' }: Props = $props();
 </script>
 
 <label class="mt-4 block">
-  <span
-    class="flex items-center justify-between text-sm font-medium text-foreground"
-  >
+  <span class="flex items-center justify-between text-sm font-medium text-foreground">
     {label}
     <span aria-hidden="true" class="tabular-nums text-muted-foreground">
       {value}{unit}

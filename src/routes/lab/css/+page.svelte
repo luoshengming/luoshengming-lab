@@ -1,27 +1,19 @@
 <script lang="ts">
-  import { Copy, RotateCcw, Shuffle } from "@lucide/svelte";
-  import { snapshot } from "$app/navigation";
-  import { toast } from "svelte-sonner";
-  import ProjectHeading from "#lib/components/ProjectHeading.svelte";
-  import { projects } from "#lib/catalog.ts";
-  import RangeField from "#lib/components/RangeField.svelte";
-  import "#lib/gradient.css";
-  import gradientRules from "#lib/gradient.css?raw";
+  import { Copy, RotateCcw, Shuffle } from '@lucide/svelte';
+  import { snapshot } from '$app/navigation';
+  import { toast } from 'svelte-sonner';
+  import ProjectHeading from '#lib/components/ProjectHeading.svelte';
+  import { projects } from '#lib/catalog.ts';
+  import RangeField from '#lib/components/RangeField.svelte';
+  import '#lib/gradient.css';
+  import gradientRules from '#lib/gradient.css?raw';
 
   const colors = [
-    { key: "start", label: "起始颜色" },
-    { key: "end", label: "结束颜色" },
+    { key: 'start', label: '起始颜色' },
+    { key: 'end', label: '结束颜色' },
   ] as const;
-  const initial = { angle: 135, start: "#4649ad", end: "#efa3b8", blur: 40 };
-  const palette = [
-    "#4649ad",
-    "#efa3b8",
-    "#177c91",
-    "#fdbe72",
-    "#9c62b5",
-    "#46917d",
-    "#72bde5",
-  ];
+  const initial = { angle: 135, start: '#4649ad', end: '#efa3b8', blur: 40 };
+  const palette = ['#4649ad', '#efa3b8', '#177c91', '#fdbe72', '#9c62b5', '#46917d', '#72bde5'];
   let settings = $state({ ...initial });
   let output: HTMLElement;
   const css = $derived(`.surface {
@@ -40,9 +32,7 @@ ${gradientRules.trim()}`);
   });
   function randomize() {
     const start = Math.floor(Math.random() * palette.length);
-    const end =
-      (start + 1 + Math.floor(Math.random() * (palette.length - 1))) %
-      palette.length;
+    const end = (start + 1 + Math.floor(Math.random() * (palette.length - 1))) % palette.length;
     settings = {
       start: palette[start],
       end: palette[end],
@@ -53,11 +43,11 @@ ${gradientRules.trim()}`);
   async function copy() {
     try {
       await navigator.clipboard.writeText(css);
-      toast.success("已复制 CSS");
+      toast.success('已复制 CSS');
     } catch {
       output.focus();
       window.getSelection()?.selectAllChildren(output);
-      toast.info("已选中代码，请使用系统复制命令");
+      toast.info('已选中代码，请使用系统复制命令');
     }
   }
 </script>
@@ -70,10 +60,10 @@ ${gradientRules.trim()}`);
         class="surface gradient-surface"
         role="img"
         aria-label={`由 ${settings.start} 到 ${settings.end} 的渐变，角度 ${settings.angle} 度`}
-        style:--gradient-angle={settings.angle + "deg"}
+        style:--gradient-angle={settings.angle + 'deg'}
         style:--gradient-start={settings.start}
         style:--gradient-end={settings.end}
-        style:--gradient-blur={settings.blur + "px"}
+        style:--gradient-blur={settings.blur + 'px'}
       ></div>
       <figcaption>
         <span>渐变预览</span><span>{settings.angle}° · {settings.blur} px</span>
@@ -86,8 +76,9 @@ ${gradientRules.trim()}`);
           <label class="color-field">
             {field.label}
             <span>
-              <i aria-hidden="true" style:background={settings[field.key]}
-              ></i><code>{settings[field.key]}</code><input
+              <i aria-hidden="true" style:background={settings[field.key]}></i><code>
+                {settings[field.key]}
+              </code><input
                 type="color"
                 aria-label={field.label}
                 bind:value={settings[field.key]}
@@ -96,29 +87,13 @@ ${gradientRules.trim()}`);
           </label>
         {/each}
       </div>
-      <RangeField
-        label="渐变角度"
-        bind:value={settings.angle}
-        min={0}
-        max={360}
-        unit="°"
-      />
-      <RangeField
-        label="光斑模糊"
-        bind:value={settings.blur}
-        min={0}
-        max={90}
-        unit="px"
-      />
+      <RangeField label="渐变角度" bind:value={settings.angle} min={0} max={360} unit="°" />
+      <RangeField label="光斑模糊" bind:value={settings.blur} min={0} max={90} unit="px" />
       <div class="buttons">
         <button type="button" class="lab-button" onclick={randomize}>
           <Shuffle size={16} aria-hidden="true" />随机配色
         </button>
-        <button
-          type="button"
-          class="lab-button"
-          onclick={() => (settings = { ...initial })}
-        >
+        <button type="button" class="lab-button" onclick={() => (settings = { ...initial })}>
           <RotateCcw size={16} aria-hidden="true" />重置
         </button>
       </div>
@@ -130,11 +105,7 @@ ${gradientRules.trim()}`);
         <h2>生成的 CSS</h2>
         <p>把 <code>surface</code> 类加到元素上，即可使用这段渐变。</p>
       </div>
-      <button
-        type="button"
-        class="lab-button-primary client-controls"
-        onclick={copy}
-      >
+      <button type="button" class="lab-button-primary client-controls" onclick={copy}>
         <Copy size={16} aria-hidden="true" />复制 CSS
       </button>
     </div>

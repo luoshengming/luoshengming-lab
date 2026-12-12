@@ -1,8 +1,5 @@
-import {
-  type AnalyzeJsonOptions,
-  analyzeJson,
-  type JsonAnalysis,
-} from "./json-tool.ts";
+import type { AnalyzeJsonOptions, JsonAnalysis } from './json-format.ts';
+import { analyzeJson } from './json-tool.ts';
 
 interface AnalyzeRequest {
   id: number;
@@ -28,7 +25,7 @@ scope.onmessage = (event) => {
   } catch (error) {
     scope.postMessage({
       id,
-      error: error instanceof Error ? error.message : "解析失败",
+      error: error instanceof Error ? error.message : '解析失败',
     });
   }
 };

@@ -1,17 +1,13 @@
 <script lang="ts">
-  import { Copy, Undo2 } from "@lucide/svelte";
-  import { Switch } from "bits-ui";
-  import { onDestroy, onMount, tick } from "svelte";
-  import { getJsonDraft } from "#lib/json-draft.ts";
-  import { toast } from "svelte-sonner";
-  import ProjectHeading from "#lib/components/ProjectHeading.svelte";
-  import { projects } from "#lib/catalog.ts";
-  import { jsonEditor } from "#lib/actions/codemirror.ts";
-  import {
-    analyzeJson,
-    type AnalyzeJsonOptions,
-    type JsonAnalysis,
-  } from "#lib/json-tool.ts";
+  import { useDraft } from '#lib/tool-drafts.ts';
+  import { Copy, Undo2 } from '@lucide/svelte';
+  import { Switch } from 'bits-ui';
+  import { onMount, tick } from 'svelte';
+  import { toast } from 'svelte-sonner';
+  import ProjectHeading from '#lib/components/ProjectHeading.svelte';
+  import { projects } from '#lib/catalog.ts';
+  import { jsonEditor } from '#lib/actions/codemirror.ts';
+  import { formatJson, type AnalyzeJsonOptions, type JsonAnalysis } from '#lib/json-format.ts';
 
   const WORKER_THRESHOLD = 128 * 1024;
   const ANALYSIS_DEBOUNCE = 120;
@@ -39,85 +35,101 @@
   "additionalProperties": false
 }`;
 
-  const draft = getJsonDraft();
-  const initialInput = draft.input ?? sample;
-  const initialSchema = draft.schema ?? sampleSchema;
-  const initialValidate = draft.validate ?? false;
+  const { saved, capture } = useDraft('json');
+  const initialInput = saved?.input ?? sample;
+  const initialSchema = saved?.schema ?? sampleSchema;
+  const initialValidate = saved?.validate ?? false;
   let input = $state(initialInput);
-  let indent = $state("2");
-  let mode = $state<"format" | "minify">("format");
+  let indent = $state('2');
+  let mode = $state<'format' | 'minify'>('format');
   let schema = $state(initialSchema);
   let validate = $state(initialValidate);
+  capture(() => ({ input, schema, validate }));
   let hydrated = $state(false);
   let undo = $state<{ value: string; label: string }>();
   let undoButton = $state<HTMLButtonElement>();
   let editorHost: HTMLDivElement;
   let output = $state<HTMLElement>();
-  let result = $state<JsonAnalysis>(
-    analyzeJson(initialInput, {
-      mode: "format",
-      indent: "2",
-      schema: initialSchema,
-      validate: initialValidate,
-    }),
-  );
+  let result = $state<JsonAnalysis>(formatJson(initialInput, { mode: 'format', indent: '2' }));
   let pending = $state(false);
   let worker: Worker | undefined;
+  let workerUnavailable = false;
   let requestId = 0;
-  let latestSnapshot: AnalysisSnapshot | undefined;
 
-  function analyzeSnapshot(snapshot: AnalysisSnapshot) {
-    result = analyzeJson(snapshot.input, snapshot.options);
+  async function fallback(id: number, snapshot: AnalysisSnapshot) {
+    if (id !== requestId) return;
+    const { input: source, options } = snapshot;
+    try {
+      if (options.validate) {
+        const { analyzeJson } = await import('#lib/json-tool.ts');
+        if (id !== requestId) return;
+        result = analyzeJson(source, options);
+      } else result = formatJson(source, options);
+    } catch {
+      if (id !== requestId) return;
+      const formatted = formatJson(source, options);
+      formatted.validation.schemaError = '暂时无法加载校验器，已保留格式化结果。';
+      result = formatted;
+    } finally {
+      if (id === requestId) pending = false;
+    }
+  }
+
+  function analyzeInBackground(id: number, snapshot: AnalysisSnapshot) {
+    let owner: Worker | undefined;
+    function retry() {
+      // A dead worker must be retired even if a newer request is still debouncing.
+      if (owner !== worker) return;
+      worker?.terminate();
+      worker = undefined;
+      workerUnavailable = true;
+      void fallback(id, snapshot);
+    }
+    if (workerUnavailable) {
+      void fallback(id, snapshot);
+      return;
+    }
+    try {
+      worker ??= new Worker(new URL('../../../lib/json-analysis.worker.ts', import.meta.url), {
+        type: 'module',
+      });
+      owner = worker;
+      worker.onmessage = (event: MessageEvent<{ id: number; result?: JsonAnalysis }>) => {
+        if (event.data.id !== id || id !== requestId) return;
+        if (!event.data.result) {
+          retry();
+          return;
+        }
+        result = event.data.result;
+        pending = false;
+      };
+      worker.onerror = retry;
+      worker.onmessageerror = retry;
+      worker.postMessage({ id, ...snapshot });
+    } catch {
+      retry();
+    }
   }
 
   onMount(() => {
     try {
-      const savedIndent = localStorage.getItem("lab:json:indent");
-      const savedMode = localStorage.getItem("lab:json:mode");
-      if (savedIndent === "2" || savedIndent === "4" || savedIndent === "tab")
-        indent = savedIndent;
-      if (savedMode === "format" || savedMode === "minify") mode = savedMode;
+      const savedIndent = localStorage.getItem('lab:json:indent');
+      const savedMode = localStorage.getItem('lab:json:mode');
+      if (savedIndent === '2' || savedIndent === '4' || savedIndent === 'tab') indent = savedIndent;
+      if (savedMode === 'format' || savedMode === 'minify') mode = savedMode;
     } catch {}
 
-    try {
-      worker = new Worker(
-        new URL("../../../lib/json-analysis.worker.ts", import.meta.url),
-        { type: "module" },
-      );
-      worker.onmessage = (
-        event: MessageEvent<{
-          id: number;
-          result?: JsonAnalysis;
-          error?: string;
-        }>,
-      ) => {
-        if (event.data.id !== requestId) return;
-        pending = false;
-        if (event.data.result) result = event.data.result;
-        else if (latestSnapshot) analyzeSnapshot(latestSnapshot);
-      };
-      worker.onerror = () => {
-        worker?.terminate();
-        worker = undefined;
-        pending = false;
-        if (latestSnapshot) analyzeSnapshot(latestSnapshot);
-      };
-    } catch {
-      // The main thread fallback below keeps the tool usable without workers.
-      worker = undefined;
-    }
-
     hydrated = true;
-    return () => worker?.terminate();
-  });
-  onDestroy(() => {
-    Object.assign(draft, { input, schema, validate });
+    return () => {
+      requestId++;
+      worker?.terminate();
+    };
   });
   $effect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem("lab:json:indent", indent);
-      localStorage.setItem("lab:json:mode", mode);
+      localStorage.setItem('lab:json:indent', indent);
+      localStorage.setItem('lab:json:mode', mode);
     } catch {}
   });
   $effect(() => {
@@ -127,36 +139,28 @@
     };
     if (!hydrated) return;
 
-    // Invalidate any in-flight worker response, then analyze immediately for
-    // ordinary documents. Large documents are debounced and offloaded so
-    // typing stays responsive.
-    requestId += 1;
-    latestSnapshot = snapshot;
-    const size = snapshot.input.length + (snapshot.options.schema?.length ?? 0);
-    if (size <= WORKER_THRESHOLD || !worker) {
+    // Do not load the schema compiler for ordinary formatting.
+    const id = ++requestId;
+    if (!validate && input.length <= WORKER_THRESHOLD) {
       pending = false;
-      analyzeSnapshot(snapshot);
+      result = formatJson(input, snapshot.options);
       return;
     }
-
     pending = true;
-    const id = requestId;
-    const timer = setTimeout(() => {
-      worker?.postMessage({ id, ...snapshot });
-    }, ANALYSIS_DEBOUNCE);
+    const timer = setTimeout(() => analyzeInBackground(id, snapshot), ANALYSIS_DEBOUNCE);
     return () => clearTimeout(timer);
   });
   async function copy() {
     if (!result.text || pending) return;
     try {
       await navigator.clipboard.writeText(result.text);
-      toast.success("已复制 JSON");
+      toast.success('已复制 JSON');
     } catch {
       if (output) {
         output.focus();
         window.getSelection()?.selectAllChildren(output);
       }
-      toast.info("已选中结果，请使用系统复制命令");
+      toast.info('已选中结果，请使用系统复制命令');
     }
   }
   async function replaceInput(value: string, label: string) {
@@ -175,10 +179,10 @@
   function onKeydown(event: KeyboardEvent) {
     if (
       (event.metaKey || event.ctrlKey) &&
-      event.key === "Enter" &&
+      event.key === 'Enter' &&
       !event.isComposing &&
       !pending &&
-      !document.querySelector("dialog[open]") &&
+      !document.querySelector('dialog[open]') &&
       result.text
     ) {
       event.preventDefault();
@@ -194,27 +198,21 @@
   <div class="lab-panel editor-panel">
     <div class="editor-toolbar client-controls">
       <div class="segmented" role="group" aria-label="输出格式">
-        <button
-          type="button"
-          aria-pressed={mode === "format"}
-          onclick={() => (mode = "format")}
-        >
+        <button type="button" aria-pressed={mode === 'format'} onclick={() => (mode = 'format')}>
           格式化
         </button>
-        <button
-          type="button"
-          aria-pressed={mode === "minify"}
-          onclick={() => (mode = "minify")}
-        >
+        <button type="button" aria-pressed={mode === 'minify'} onclick={() => (mode = 'minify')}>
           压缩
         </button>
       </div>
       <label class="indent">
         缩进
-        <select bind:value={indent} disabled={mode === "minify"}>
-          <option value="2">2 个空格</option><option value="4">
-            4 个空格
-          </option><option value="tab">制表符</option>
+        <select bind:value={indent} disabled={mode === 'minify'}>
+          <option value="2">2 个空格</option><option value="4"> 4 个空格 </option><option
+            value="tab"
+          >
+            制表符
+          </option>
         </select>
       </label>
     </div>
@@ -224,12 +222,7 @@
           <h2>输入 JSON</h2>
           <div class="actions client-controls">
             {#if undo}
-              <button
-                type="button"
-                bind:this={undoButton}
-                class="inline-control"
-                onclick={restore}
-              >
+              <button type="button" bind:this={undoButton} class="inline-control" onclick={restore}>
                 <Undo2 size={15} aria-hidden="true" />{undo.label}
               </button>
             {:else}
@@ -237,7 +230,7 @@
                 type="button"
                 class="inline-control"
                 disabled={input === sample}
-                onclick={() => replaceInput(sample, "撤销载入")}
+                onclick={() => replaceInput(sample, '撤销载入')}
               >
                 载入示例
               </button>
@@ -246,7 +239,7 @@
               type="button"
               class="inline-control"
               disabled={!input}
-              onclick={() => replaceInput("", "撤销清空")}
+              onclick={() => replaceInput('', '撤销清空')}
             >
               清空
             </button>
@@ -300,29 +293,23 @@
         {#if pending}<p class="metrics" role="status" aria-live="polite">
             正在分析…
           </p>{:else if result.text}<p class="metrics">
-            {result.lines} 行 · {result.bytes.toLocaleString("zh-CN")} 字节
+            {result.lines} 行 · {result.bytes.toLocaleString('zh-CN')} 字节
           </p>{/if}
       </section>
     </div>
     <details class="schema client-controls">
       <summary>JSON Schema 校验</summary>
-      <Switch.Root
-        class="schema-toggle"
-        bind:checked={validate}
-        aria-label="启用 Schema 校验"
-      >
+      <Switch.Root class="schema-toggle" bind:checked={validate} aria-label="启用 Schema 校验">
         <span class="switch-track">
           <Switch.Thumb class="switch-thumb" />
         </span>启用 Schema 校验
       </Switch.Root>
       {#if validate}
-        <textarea
-          class="lab-input"
-          bind:value={schema}
-          spellcheck="false"
-          aria-label="JSON Schema"></textarea>
+        <textarea class="lab-input" bind:value={schema} spellcheck="false" aria-label="JSON Schema"
+        ></textarea>
         <div class="validation" role="status">
-          {#if result.validation.schemaError}<p>
+          {#if pending}正在校验…
+          {:else if result.validation.schemaError}<p>
               {result.validation.schemaError}
             </p>
           {:else if result.validation.checked && !result.validation.valid}
@@ -479,10 +466,10 @@
     border-radius: 50%;
     background: white;
   }
-  :global(.schema-toggle[data-state="checked"]) .switch-track {
+  :global(.schema-toggle[data-state='checked']) .switch-track {
     background: var(--primary);
   }
-  :global(.schema-toggle[data-state="checked"] .switch-thumb) {
+  :global(.schema-toggle[data-state='checked'] .switch-thumb) {
     margin-left: auto;
     background: var(--primary-foreground);
   }

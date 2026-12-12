@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ProjectIndex from "#lib/components/ProjectIndex.svelte";
-  import SEO from "#lib/components/SEO.svelte";
+  import ProjectIndex from '#lib/components/ProjectIndex.svelte';
+  import SEO from '#lib/components/SEO.svelte';
 </script>
 
 <SEO

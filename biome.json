@@ -7,22 +7,48 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": [
-      "**",
-      "!node_modules",
-      "!.svelte-kit",
-      "!build",
-      "!**/*.svelte"
-    ]
+    "includes": ["**", "!node_modules", "!.svelte-kit", "!build", "!**/*.svelte"]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
     "indentWidth": 2
   },
+  "javascript": {
+    "formatter": {
+      "lineWidth": 100,
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double"
+    }
+  },
   "css": {
+    "formatter": {
+      "lineWidth": 100,
+      "quoteStyle": "single"
+    },
     "parser": {
       "tailwindDirectives": true
+    }
+  },
+  "json": {
+    "formatter": {
+      "lineWidth": 100
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "lineWidth": 100,
+      "quoteStyle": "single"
+    }
+  },
+  "markdown": {
+    "parser": {
+      "frontmatter": true
+    },
+    "formatter": {
+      "lineWidth": 100,
+      "proseWrap": "preserve",
+      "formatEmbeds": true
     }
   },
   "linter": {

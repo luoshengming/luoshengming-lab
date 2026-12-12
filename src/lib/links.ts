@@ -1,5 +1,5 @@
-import { resolve } from "$app/paths";
-import type { RouteId } from "$app/types";
+import { resolve } from '$app/paths';
+import type { RouteId } from '$app/types';
 
 /**
  * Internal links keep the trailing slash required by the static export.
@@ -8,5 +8,5 @@ import type { RouteId } from "$app/types";
  */
 export function pageHref(route: RouteId): string {
   const path = resolve(route);
-  return path.endsWith("/") ? path : `${path}/`;
+  return path.endsWith('/') ? path : `${path}/`;
 }

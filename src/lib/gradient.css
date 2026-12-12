@@ -3,15 +3,11 @@
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  background: linear-gradient(
-    var(--gradient-angle),
-    var(--gradient-start),
-    var(--gradient-end)
-  );
+  background: linear-gradient(var(--gradient-angle), var(--gradient-start), var(--gradient-end));
 }
 
 .surface::after {
-  content: "";
+  content: '';
   position: absolute;
   width: 50%;
   aspect-ratio: 1;

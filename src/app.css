@@ -1,16 +1,15 @@
-@import "./tokens.generated.css";
-@import "tailwindcss";
+@import './tokens.generated.css';
+@import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, system-ui, "Geist Variable", "Segoe UI",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
-    sans-serif;
+    -apple-system, BlinkMacSystemFont, system-ui, 'Geist Variable', 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-mono:
-    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, "Liberation Mono", monospace;
+    'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -44,6 +43,7 @@
   html {
     @apply font-sans;
     scrollbar-gutter: stable;
+    container: lab-viewport / inline-size;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     text-rendering: optimizeLegibility;
@@ -135,6 +135,7 @@
 .detail-page {
   padding-block: 3.25rem 4.5rem;
 }
+
 .detail-heading {
   margin: 0.5rem 0 2.2rem;
 }
@@ -144,11 +145,12 @@
 .detail-heading h1 {
   font-size: clamp(2.25rem, 5vw, 3.5rem);
   font-weight: 680;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
   line-height: 1.2;
   margin: 0.7rem 0 0.85rem;
 }
-.detail-heading > p:where(:last-child) {
+.detail-heading > p {
   color: var(--muted-foreground);
   max-width: 46rem;
   line-height: 1.85;
@@ -241,11 +243,13 @@
   font-size: clamp(2.1rem, 4.2vw, 3.05rem);
   line-height: 1.18;
   font-weight: 700;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 .page-intro p {
   margin-top: 0.48rem;
-  font-size: 0.98rem;
+  font-size: 1rem;
+  text-wrap: balance;
   color: var(--muted-foreground);
   line-height: 1.65;
 }
@@ -264,7 +268,7 @@
   gap: 0.15rem;
   color: var(--primary);
   min-height: 44px;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 550;
 }
 .text-link:hover {
@@ -276,7 +280,7 @@
   gap: 0.5rem;
   min-height: 44px;
   width: min(100%, 16rem);
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   border-radius: 0.8rem;
   background: var(--card);
   color: var(--muted-foreground);
@@ -290,6 +294,9 @@
   color: var(--foreground);
   outline: none;
 }
+.local-search input::placeholder {
+  color: var(--muted-foreground);
+}
 .local-search:focus-within {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
@@ -301,7 +308,7 @@
   min-height: 44px;
   cursor: pointer;
 }
-input[type="search"]::-webkit-search-cancel-button {
+input[type='search']::-webkit-search-cancel-button {
   display: none;
 }
 .soft-button {
@@ -315,26 +322,6 @@ input[type="search"]::-webkit-search-cancel-button {
   border-radius: 99px;
   font-size: 0.85rem;
   font-weight: 600;
-}
-.glass-chrome {
-  background: var(--card);
-}
-@supports (
-    (backdrop-filter: blur(15px)) or
-    (-webkit-backdrop-filter: blur(15px))
-  ) {
-  .glass-chrome {
-    background: var(--chrome);
-    backdrop-filter: blur(20px) saturate(1.35);
-    -webkit-backdrop-filter: blur(20px) saturate(1.35);
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass-chrome {
-    background: var(--card);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 }
 html:has(dialog[open]) {
   overflow: hidden;
@@ -354,7 +341,7 @@ html:has(dialog[open]) {
   cursor: pointer;
   font-size: 0.93rem;
 }
-.segmented button[aria-pressed="true"] {
+.segmented button[aria-pressed='true'] {
   background: var(--card);
   color: var(--foreground);
   box-shadow: var(--card-shadow);
@@ -371,7 +358,12 @@ html:not(.js) .client-controls {
 html.js:not(.hydrated) .client-controls {
   visibility: hidden;
 }
-@media (max-width: 700px) {
+@container lab-viewport (max-width: 43.75em) {
+  body {
+    padding-bottom: calc(4.7rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 43.75rem) {
   .detail-page {
     padding-block: 1.25rem 2rem;
   }
@@ -385,9 +377,6 @@ html.js:not(.hydrated) .client-controls {
   html {
     scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
-  body {
-    padding-bottom: calc(4.7rem + env(safe-area-inset-bottom));
-  }
   .page-intro {
     display: block;
   }
@@ -395,7 +384,96 @@ html.js:not(.hydrated) .client-controls {
     margin-top: 1rem;
     width: 100%;
   }
-  input[type="search"] {
+  input[type='search'] {
     font-size: 1rem;
+  }
+}
+.tool-page {
+  padding-block: clamp(0.85rem, 2vw, 1.5rem) 3rem;
+  overflow-wrap: anywhere;
+}
+.tool-page .back-link + .detail-heading {
+  margin-block: 0.5rem 1.75rem;
+}
+.tool-page .detail-heading h1 {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  margin-bottom: 0.4rem;
+}
+.tool-page .detail-heading p {
+  text-wrap: pretty;
+}
+.tool-page :where(button:not(:disabled), select) {
+  cursor: pointer;
+}
+.tool-page :where(input, select, textarea, fieldset) {
+  min-width: 0;
+}
+.tool-block {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--card-shadow);
+  padding: clamp(1rem, 2vw, 1.5rem);
+}
+.tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.tool-row h2,
+.tool-label {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.tool-hint {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.tool-field {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-block: 0.75rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  color: var(--foreground);
+  background: var(--background);
+  font: 1rem / 1.65 var(--font-mono);
+}
+.tool-field:focus-visible {
+  border-color: var(--primary);
+}
+.tool-choices {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.tool-choices button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  font-weight: 550;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+}
+.tool-choices button:hover {
+  background: var(--muted);
+}
+.tool-choices button[aria-pressed='true'] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+@media (forced-colors: active) {
+  .tool-choices button[aria-pressed='true'] {
+    text-decoration: underline;
   }
 }

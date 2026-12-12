@@ -40,6 +40,8 @@ pnpm test
 pnpm build
 ```
 
+For changes to interaction, also run `pnpm test:e2e` and `pnpm exec playwright test --browser=webkit` after installing the respective Playwright browsers. Run `pnpm test:static` on both the root and subpath builds. For new work, follow the project registration checklist in README.md. Keep the checks for offline routes, two-tab updates, keyboard navigation and large text intact.
+
 ## Architectural constraints (important)
 
 - Fully static site: keep `adapter-static` and `prerender = true`; never introduce runtime SSR, `+server.ts` APIs, form actions, or any server-side dependency.
@@ -55,12 +57,14 @@ pnpm build
 ## Code organization
 
 - `src/lib/site.ts`: site metadata and sister-site links; `src/lib/links.ts`: the trailing-slash link helper.
-- `src/lib/catalog.ts`: project metadata for the workbench selection, project library, search, and detail headings; `src/lib/resources.ts`: resource categories and links.
+- `src/lib/catalog.ts`: typed project registry. A tool requires an icon, an experiment requires a cover. Each guide gives a reproducible action, implementation and tradeoff. Validate these against the actual renderer, worker or transform. The curated tour is in `src/lib/components/ProjectTour.svelte`.
+- `src/lib/resources.ts`: resource IDs, categories and links. Keep IDs stable for saved bookmarks. `navigation.ts` derives destinations. Never copy catalog counts into assertions.
+- `src/lib/tool-drafts.ts`: capture typed tool inputs at unmount within the root layout only. Never put user content in storage, URLs, or history snapshots. Explicit reload clears drafts. `UpdateNotice.svelte` requests activation only after confirmation. Never reload another editing tab on controller change. Preserve access to previously visited tools when old chunks are removed.
 - `src/lib/components/`: site chrome (Header, Footer, ThemeToggle, GlobalSearch), SEO, and the project/resource/terrain UI.
 - `src/routes/+layout.ts`: `prerender` and `trailingSlash`; `src/routes/+layout.svelte`: fonts, global CSS, Header/Footer, and skip link.
-- `src/routes/`: home, `about/`, `projects/`, `resources/`, `tools/json/`, `lab/css/`, `lab/terrain/`, and the static `404.html` route. The JSON tool analyzes large documents in `src/lib/json-analysis.worker.ts` with a main-thread fallback.
+- `src/routes/`: home, `about/`, `projects/`, `resources/`, `tools/<slug>/`, `lab/<slug>/`, and the static `404.html` route. The JSON tool analyzes large documents in `src/lib/json-analysis.worker.ts` with a main-thread fallback.
 - `src/app.css`: design tokens, lab component styles, preview grid, and reduced motion.
-- `static/`: favicon, og.png, robots, sitemap, `.nojekyll`; add `CNAME` only after DNS takes effect.
+- `static/`: icons, og.png, robots, CNAME and .nojekyll. `pnpm build` runs `scripts/export.mjs` to validate SEO and size limits and generate the sitemap from the rendered pages. Never edit the generated XML.
 
 ## SEO / accessibility
 
@@ -82,7 +86,10 @@ pnpm build
 ## Formatting and checks
 
 - Prettier owns `.svelte`; do not use Biome's Svelte formatter (it is experimental).
-- Biome handles TS/JS/CSS/JSON; `.svelte` is deliberately excluded from Biome checks.
+- Biome handles TS/JS/CSS/JSON/Markdown; `.svelte` is deliberately excluded from Biome checks.
+- Shared style with the Vibe repo: 2 spaces, 100-column width, single quotes, semicolons, trailing commas, LF; Biome applies it to TS/JS/CSS/JSON/Markdown and Prettier to `.svelte`.
+- Biome parses Markdown frontmatter; code fences follow the same baseline.
+- Import organizing stays Biome-local; its output differs from the root oxfmt and cannot be aligned by configuration.
 - Never commit `build/`, `.svelte-kit/`, or `node_modules/`.
 - After upgrading dependencies, run `pnpm lint && pnpm check && pnpm build`.
 

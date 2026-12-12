@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { ChevronRight } from "@lucide/svelte";
-  import { categories, type Project } from "#lib/catalog.ts";
+  import ToolMark from './ToolMark.svelte';
+  import { ChevronRight } from '@lucide/svelte';
+  import { categories, type Project } from '#lib/catalog.ts';
   let {
     project,
     href,
@@ -18,13 +19,18 @@
           height="360"
           loading="lazy"
           decoding="async"
-        />{:else}<span class="cover-placeholder">{project.english}</span>{/if}
+        />{:else if project.icon}<ToolMark kind={project.icon} poster />{:else}<span
+          class="cover-placeholder"
+        >
+          {project.english}
+        </span>{/if}
     </div>
   {/if}
   <div class="project-info">
     <p class="project-kind">
-      <i class:tool={project.category === "tool"} aria-hidden="true"
-      ></i>{categories[project.category]} <span>/ {project.english}</span>
+      <i class:tool={project.category === 'tool'} aria-hidden="true"></i>{categories[
+        project.category
+      ]} <span>/ {project.english}</span>
     </p>
     <div class="project-title">
       <h3>{project.title}</h3>
@@ -45,12 +51,17 @@
     display: flex;
     flex-direction: column;
     transition:
-      border-color 0.18s,
-      transform 0.18s;
+      border-color 180ms,
+      box-shadow 180ms;
   }
-  .project-card:hover {
-    border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
-    transform: translateY(-2px);
+  .project-card:is(:focus-visible, :active) {
+    border-color: var(--primary);
+  }
+  @media (hover: hover) {
+    .project-card:hover {
+      border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+      box-shadow: var(--floating-shadow);
+    }
   }
   .project-cover {
     overflow: hidden;
@@ -62,10 +73,14 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s;
   }
-  .project-card:hover img {
-    transform: scale(1.035);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-cover img {
+      transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .project-card:hover img {
+      transform: scale(1.035);
+    }
   }
   .cover-placeholder {
     display: grid;
@@ -85,7 +100,7 @@
   .project-kind {
     gap: 0.4rem;
     color: var(--muted-foreground);
-    font: 0.72rem var(--font-sans);
+    font: 0.78rem var(--font-sans);
     line-height: 1.5;
   }
   .project-kind i {
@@ -108,7 +123,7 @@
   .project-title h3 {
     font-size: 1.23rem;
     font-weight: 640;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.025em;
   }
   .project-title :global(svg) {
     color: var(--muted-foreground);
@@ -118,7 +133,8 @@
   }
   .project-desc {
     color: var(--muted-foreground);
-    font-size: 0.85rem;
+    font-size: 0.875rem;
+    text-wrap: balance;
     line-height: 1.75;
   }
   .compact .project-info {
