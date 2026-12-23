@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import test from 'node:test';
+import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { JSDOM } from 'jsdom';
 import { preview } from 'vite';
 import { resources } from '../src/lib/resources.ts';
 import { site } from '../src/lib/site.ts';
-import { checkBudget, inspectPage, siteMap } from './export.mjs';
+import { checkBudget, inspectPage, siteMap } from './export.ts';
 
 test('every registered route appears once in the production sitemap on every mount', async () => {
   const xml = await readFile(new URL('../build/sitemap.xml', import.meta.url), 'utf8');
@@ -38,7 +38,7 @@ test('the static export works on its configured mount', async (t) => {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const manifest = JSON.parse(
     await readFile(new URL('../build/manifest.webmanifest', import.meta.url), 'utf8'),
-  );
+  ) as { scope: string };
   // Serve an actual second worker script without rewriting the build on disk.
   const worker = await readFile(new URL('../build/sw.js', import.meta.url), 'utf8');
   const terrain = new JSDOM(
@@ -46,8 +46,11 @@ test('the static export works on its configured mount', async (t) => {
   ).window.document;
   const nodes = [...terrain.querySelectorAll('link[rel="modulepreload"][href*="/nodes/"]')];
   const oldChunk = nodes.at(-1)?.getAttribute('href');
-  assert.ok(oldChunk?.startsWith(manifest.scope));
+  if (oldChunk === null || oldChunk === undefined || !oldChunk.startsWith(manifest.scope)) {
+    throw new Error(`missing terrain modulepreload chunk under ${manifest.scope}`);
+  }
   const name = oldChunk.split('/').at(-1);
+  if (name === undefined) throw new Error(`cannot resolve chunk name from ${oldChunk}`);
   assert.ok(worker.includes(name));
   const newChunk = oldChunk.replace(name, `next-${name}`);
   const terrainScript = await readFile(
@@ -61,7 +64,7 @@ test('the static export works on its configured mount', async (t) => {
         configurePreviewServer(previewServer) {
           previewServer.middlewares.use((req, res, next) => {
             if (version > 1) {
-              const path = req.url.split('?')[0];
+              const path = (req.url ?? '').split('?')[0];
               if (path === oldChunk) {
                 res.writeHead(404).end();
                 return;
@@ -94,12 +97,18 @@ test('the static export works on its configured mount', async (t) => {
     preview: { host: '127.0.0.1', port: 0 },
   });
   t.after(async () => {
-    server.httpServer.closeAllConnections();
+    if ('closeAllConnections' in server.httpServer) {
+      server.httpServer.closeAllConnections();
+    }
     await server.close();
   });
+  const address = server.httpServer.address();
+  if (address === null || typeof address === 'string') {
+    throw new Error('preview server did not bind a TCP port');
+  }
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const url = new URL(manifest.scope, `http://127.0.0.1:${server.httpServer.address().port}`);
+  const url = new URL(manifest.scope, `http://127.0.0.1:${address.port}`);
 
   await t.test('a nested missing link offers a working home link without JavaScript', async () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -116,6 +125,7 @@ test('the static export works on its configured mount', async (t) => {
         }),
       );
       const response = await page.goto(missing);
+      assert.ok(response);
       assert.equal(response.status(), 404);
       await expect(page.getByRole('heading', { name: '没有找到这个页面' })).toBeVisible();
       await page.getByRole('link', { name: '返回工作台' }).click();
@@ -248,6 +258,7 @@ test('the static export works on its configured mount', async (t) => {
         ['tools/json/', 'JSON 格式化'],
       ]) {
         const response = await page.goto(new URL(route, url).href);
+        assert.ok(response);
         assert.ok(response.fromServiceWorker(), route);
         await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
         if (route.startsWith('tools/regex')) {

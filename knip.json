@@ -5,9 +5,10 @@
     "src/routes/**/+*.ts",
     "src/lib/**/*.worker.ts",
     "e2e/**/*.ts",
+    "toolkit/*.ts",
     "src/app.html"
   ],
-  "project": ["src/**/*.{svelte,ts}", "e2e/**/*.ts"],
+  "project": ["src/**/*.{svelte,ts}", "e2e/**/*.ts", "toolkit/**/*.ts"],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": ["tailwindcss"]
 }

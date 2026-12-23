@@ -64,6 +64,7 @@ npx --yes pnpm@12.26.0 dev
 src/
   app.css              # 设计 token、lab 组件样式
   app.html             # HTML 骨架 + 主题初始化
+  hooks.server.ts      # 构建期去重 app.html 默认 <title>（页面标题来自 SEO.svelte）
   lib/
     site.ts            # 站点元信息
     catalog.ts         # 作品元数据、体验动作与实现取舍
@@ -93,7 +94,9 @@ src/
     tools/codec/       # 文本编解码与 UTF-8 字节
     tools/color/       # 配色、文字对比度与 CSS 色阶
 static/                # favicon、og.png、CNAME、robots、sitemap、.nojekyll
-scripts/og.html        # 社交分享图源文件
+toolkit/export.ts      # 构建后导出校验与 sitemap 生成
+toolkit/static.test.ts # 静态导出验收（pnpm test:static）
+toolkit/og.html        # 社交分享图源文件
 ```
 
 ## SvelteKit 3 的几个关键点
@@ -141,7 +144,7 @@ DNS 保持指向 GitHub Pages：
 
 可用 `pnpm exec playwright install chromium webkit` 安装测试浏览器，再分别运行 `pnpm test:e2e` 和 `pnpm exec playwright test --browser=webkit`。
 
-构建会由 `scripts/export.mjs` 检查标题、描述、正式地址和分享地址，生成 `build/sitemap.xml`，排除 404。单页 HTML、单个脚本、全部脚本的 gzip 上限分别是 16、180、512 KiB，整站静态文件上限是 4096 KiB。超过预算时先检查资源尺寸和懒加载边界。构建后运行 `pnpm test:static`，验证生成物、离线访问、真实版本切换和两个标签页之间的隔离。
+构建会由 `toolkit/export.ts` 检查标题、描述、正式地址和分享地址，生成 `build/sitemap.xml`，排除 404。单页 HTML、单个脚本、全部脚本的 gzip 上限分别是 16、180、512 KiB，整站静态文件上限是 4096 KiB。超过预算时先检查资源尺寸和懒加载边界。构建后运行 `pnpm test:static`，验证生成物、离线访问、真实版本切换和两个标签页之间的隔离。
 
 ## 工具约定
 
@@ -164,4 +167,4 @@ DNS 保持指向 GitHub Pages：
 
 ## 社交分享图
 
-`static/og.png` 是 1200×630 的静态图，源文件在 `scripts/og.html`。修改后用 Chrome 以 1200×630 视口截图覆盖即可。构建不需要额外依赖。
+`static/og.png` 是 1200×630 的静态图，源文件在 `toolkit/og.html`。修改后用 Chrome 以 1200×630 视口截图覆盖即可。构建不需要额外依赖。

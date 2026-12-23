@@ -39,46 +39,47 @@ function fromBase64(input: string, url: boolean) {
     throw new Error('请检查 Base64 的长度和末尾填充。');
   }
   const check = btoa(decoded);
-  if (check !== canonical && check.replace(/=+$/, '') !== canonical)
+  if (check !== canonical && check.replaceAll('=', '') !== canonical)
     throw new Error('末尾字节不完整，请检查输入。');
-  return Uint8Array.from(decoded, (c) => c.charCodeAt(0));
+  return Uint8Array.from(decoded, (c) => c.codePointAt(0) ?? 0);
 }
 
 function toBase64(bytes: Uint8Array) {
   const pieces: string[] = [];
   for (let i = 0; i < bytes.length; i += 8192)
-    pieces.push(String.fromCharCode(...bytes.subarray(i, i + 8192)));
+    pieces.push(String.fromCodePoint(...bytes.subarray(i, i + 8192)));
   return btoa(pieces.join(''));
 }
 
-export function transformText(text: string, format: Codec, direction: Direction) {
-  const encode = direction === 'encode';
-  if (format === 'json') {
-    if (encode) return JSON.stringify(text);
-    try {
-      const value: unknown = JSON.parse(text);
-      if (typeof value === 'string') return value;
-    } catch {
-      /* Describe the expected type for malformed JSON too. */
-    }
-    throw new Error('请输入一段带双引号的 JSON 字符串。');
+function transformJson(text: string, direction: Direction): string {
+  if (direction === 'encode') return JSON.stringify(text);
+  try {
+    const value: unknown = JSON.parse(text);
+    if (typeof value === 'string') return value;
+  } catch {
+    /* Describe the expected type for malformed JSON too. */
   }
-  if (format === 'url') {
-    try {
-      return encode ? encodeURIComponent(text) : decodeURIComponent(text);
-    } catch {
-      throw new Error('请检查百分号转义和 UTF-8 字符是否完整。');
-    }
+  throw new Error('请输入一段带双引号的 JSON 字符串。');
+}
+
+function transformUrl(text: string, direction: Direction): string {
+  try {
+    return direction === 'encode' ? encodeURIComponent(text) : decodeURIComponent(text);
+  } catch {
+    throw new Error('请检查百分号转义和 UTF-8 字符是否完整。');
   }
-  if (encode) {
-    if (!text.isWellFormed()) throw new Error('输入中存在不完整的 Unicode 字符。');
-    const bytes = encoder.encode(text);
-    if (format === 'hex') return toHex(bytes);
-    const base64 = toBase64(bytes);
-    return format === 'base64'
-      ? base64
-      : base64.replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
-  }
+}
+
+function encodeText(text: string, format: Codec): string {
+  if (!text.isWellFormed()) throw new Error('输入中存在不完整的 Unicode 字符。');
+  const bytes = encoder.encode(text);
+  if (format === 'hex') return toHex(bytes);
+  const base64 = toBase64(bytes);
+  if (format === 'base64') return base64;
+  return base64.replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+}
+
+function decodeText(text: string, format: Codec): string {
   let bytes: Uint8Array;
   if (format === 'hex') {
     const raw = text.replace(/\s/g, '');
@@ -93,4 +94,10 @@ export function transformText(text: string, format: Codec, direction: Direction)
   } catch {
     throw new Error('这些字节无法解码为 UTF-8 文本。');
   }
+}
+
+export function transformText(text: string, format: Codec, direction: Direction) {
+  if (format === 'json') return transformJson(text, direction);
+  if (format === 'url') return transformUrl(text, direction);
+  return direction === 'encode' ? encodeText(text, format) : decodeText(text, format);
 }

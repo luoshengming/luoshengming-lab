@@ -19,8 +19,9 @@ function toHsl([red, green, blue]: RGB) {
   const l = (high + low) / 2;
   const delta = high - low;
   if (delta === 0) return { h: 0, s: 0, l };
-  const sector =
-    high === r ? (g - b) / delta : high === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
+  let sector = (r - g) / delta + 4;
+  if (high === r) sector = (g - b) / delta;
+  else if (high === g) sector = (b - r) / delta + 2;
   return {
     h: (sector * 60 + 360) % 360,
     s: Math.min(1, delta / (1 - Math.abs(2 * l - 1))),

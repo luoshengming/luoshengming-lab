@@ -72,6 +72,12 @@ function formatAjvError(error: ErrorObject): JsonIssue {
   };
 }
 
+function schemaErrorMessage(error: unknown): string {
+  if (error instanceof RangeError) return 'JSON 嵌套过深，无法校验。';
+  if (error instanceof Error) return error.message;
+  return 'Schema 解析失败';
+}
+
 function validateJson(
   source: string,
   schemaText: string | undefined,
@@ -101,12 +107,7 @@ function validateJson(
       checked: true,
       valid: false,
       errors: [],
-      schemaError:
-        error instanceof RangeError
-          ? 'JSON 嵌套过深，无法校验。'
-          : error instanceof Error
-            ? error.message
-            : 'Schema 解析失败',
+      schemaError: schemaErrorMessage(error),
     };
   }
 }

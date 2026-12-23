@@ -8,27 +8,40 @@ import { site } from '../src/lib/site.ts';
 
 // Limit initial markup, the largest code split, total code and offline disk use
 // independently. A single heavy tool must not silently grow the entire app.
-export function checkBudget(label, bytes, maxKiB) {
+export function checkBudget(label: string, bytes: number, maxKiB: number): void {
   assert.ok(
     bytes <= maxKiB * 1024,
     `${label}: ${Math.ceil(bytes / 1024)} KiB exceeds ${maxKiB} KiB`,
   );
 }
 
-export function inspectPage(html, route) {
+export function inspectPage(html: string, route: string): { canonical: string; title: string } {
   const { document } = new JSDOM(html).window;
   const canonical = new URL(route, site.url).href;
   assert.equal(document.querySelectorAll('h1').length, 1, route);
-  assert.equal(document.querySelectorAll('link[rel="canonical"]').length, 1, route);
-  assert.equal(document.querySelector('link[rel="canonical"]').href, canonical);
-  assert.equal(document.querySelector('meta[property="og:url"]')?.content, canonical);
+  const canonicalLinks = document.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]');
+  assert.equal(canonicalLinks.length, 1, route);
+  const canonicalLink = canonicalLinks[0];
+  assert.ok(canonicalLink, route);
+  assert.equal(canonicalLink.href, canonical, route);
+  assert.equal(
+    document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content,
+    canonical,
+    route,
+  );
   assert.ok(document.title.trim(), route);
-  assert.ok(document.querySelector('meta[name="description"]')?.content.trim(), route);
-  assert.ok(!document.querySelector('meta[name="robots"]')?.content.includes('noindex'), route);
+  assert.ok(
+    document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content.trim(),
+    route,
+  );
+  assert.ok(
+    !document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content.includes('noindex'),
+    route,
+  );
   return { canonical, title: document.title };
 }
 
-export function siteMap(urls) {
+export function siteMap(urls: readonly string[]): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -40,8 +53,8 @@ export function siteMap(urls) {
 
 if (import.meta.main) {
   const root = fileURLToPath(new URL('../build/', import.meta.url));
-  const urls = [];
-  const titles = new Set();
+  const urls: string[] = [];
+  const titles = new Set<string>();
   let disk = 0;
   let scriptBytes = 0;
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {

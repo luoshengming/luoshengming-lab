@@ -86,6 +86,66 @@ const particles = Array.from({ length: 3200 }, (_, i) => ({
 // Far layers first, then brighter foreground layers on the same four paths.
 const layers = [0, 1, 1, 0, 3, 1, 3, 2, 4, 5, 3, 2];
 
+type Ink = (typeof presets)[number]['ink'];
+
+function drawGlows(ctx: CanvasRenderingContext2D, field: Field, ink: Ink) {
+  for (let i = 0; i < 3; i++) {
+    const x = [460, 1140, field.focus.x * 1600][i];
+    const y = [650, 350, field.focus.y * 1000][i];
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, i === 2 ? 320 : 640);
+    glow.addColorStop(0, `${ink[i]}45`);
+    glow.addColorStop(1, `${ink[i]}00`);
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 1600, 1000);
+  }
+}
+
+function drawDust(ctx: CanvasRenderingContext2D, ink: Ink) {
+  ctx.fillStyle = ink[5];
+  ctx.globalAlpha = 0.58;
+  for (const p of particles) {
+    const size = p.speed ** 3 * 0.45;
+    ctx.fillRect(1600 * p.phase, 1000 * p.seed, size, size);
+  }
+}
+
+function drawParticleLayer(
+  ctx: CanvasRenderingContext2D,
+  field: Field,
+  time: number,
+  layer: number,
+  color: number,
+  count: number,
+  ink: Ink,
+) {
+  const near = layer >= layers.length / 2;
+  const size = near ? 3.5 : 1.8;
+  ctx.fillStyle = ink[color];
+  ctx.strokeStyle = ink[color];
+  ctx.globalAlpha = near ? 0.97 : 0.64;
+  ctx.lineWidth = near ? 1.65 : 1;
+  const tails = new Path2D();
+  for (let i = layer; i < count; i += layers.length) {
+    const p = particles[i];
+    const t = fraction(p.phase + time * 0.066 * p.speed);
+    const length = (0.002 + field.trail * 0.00052) * p.speed;
+    const head = particleAt(field, t, p.seed, time);
+    ctx.fillRect(head.x - size / 2, head.y - size / 2, size, size);
+    if (near) {
+      ctx.globalAlpha = 0.12;
+      ctx.fillRect(head.x - 4, head.y - 4, 8, 8);
+      ctx.globalAlpha = 0.97;
+    }
+    tails.moveTo(head.x, head.y);
+    for (let j = 1; j <= 4; j++) {
+      const point = particleAt(field, Math.max(0, t - (j * length) / 4), p.seed, time);
+      tails.lineTo(point.x, point.y);
+    }
+  }
+  ctx.globalAlpha = near ? 0.52 : 0.73;
+  ctx.stroke(tails);
+}
+
 export function drawParticles(ctx: CanvasRenderingContext2D, field: Field, time: number) {
   const { width, height } = ctx.canvas;
   const { ink } = presets.find(({ id }) => id === field.preset) ?? presets[0];
@@ -96,51 +156,12 @@ export function drawParticles(ctx: CanvasRenderingContext2D, field: Field, time:
   ctx.fillRect(0, 0, 1600, 1000);
 
   ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) {
-    const x = [460, 1140, field.focus.x * 1600][i];
-    const y = [650, 350, field.focus.y * 1000][i];
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, i === 2 ? 320 : 640);
-    glow.addColorStop(0, `${ink[i]}45`);
-    glow.addColorStop(1, `${ink[i]}00`);
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 1600, 1000);
-  }
-
-  ctx.fillStyle = ink[5];
-  ctx.globalAlpha = 0.58;
-  for (const p of particles) {
-    const size = p.speed ** 3 * 0.45;
-    ctx.fillRect(1600 * p.phase, 1000 * p.seed, size, size);
-  }
+  drawGlows(ctx, field, ink);
+  drawDust(ctx, ink);
 
   // Batch by colour and depth. Clip each tail at its birth to avoid a seam on wraparound.
   const count = width < 1200 ? 1500 : 2700;
   for (const [layer, color] of layers.entries()) {
-    const near = layer >= layers.length / 2;
-    const size = near ? 3.5 : 1.8;
-    ctx.fillStyle = ink[color];
-    ctx.strokeStyle = ink[color];
-    ctx.globalAlpha = near ? 0.97 : 0.64;
-    ctx.lineWidth = near ? 1.65 : 1;
-    const tails = new Path2D();
-    for (let i = layer; i < count; i += layers.length) {
-      const p = particles[i];
-      const t = fraction(p.phase + time * 0.066 * p.speed);
-      const length = (0.002 + field.trail * 0.00052) * p.speed;
-      const head = particleAt(field, t, p.seed, time);
-      ctx.fillRect(head.x - size / 2, head.y - size / 2, size, size);
-      if (near) {
-        ctx.globalAlpha = 0.12;
-        ctx.fillRect(head.x - 4, head.y - 4, 8, 8);
-        ctx.globalAlpha = 0.97;
-      }
-      tails.moveTo(head.x, head.y);
-      for (let j = 1; j <= 4; j++) {
-        const point = particleAt(field, Math.max(0, t - (j * length) / 4), p.seed, time);
-        tails.lineTo(point.x, point.y);
-      }
-    }
-    ctx.globalAlpha = near ? 0.52 : 0.73;
-    ctx.stroke(tails);
+    drawParticleLayer(ctx, field, time, layer, color, count, ink);
   }
 }

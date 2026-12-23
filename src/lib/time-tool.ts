@@ -3,9 +3,8 @@ export type TimeUnit = 'auto' | 'seconds' | 'milliseconds';
 export function secondsText(ms: number) {
   const sign = ms < 0 ? '-' : '';
   const magnitude = Math.abs(ms);
-  const fraction = String(magnitude % 1000)
-    .padStart(3, '0')
-    .replace(/0+$/, '');
+  let fraction = String(magnitude % 1000).padStart(3, '0');
+  while (fraction.endsWith('0')) fraction = fraction.slice(0, -1);
   return sign + Math.trunc(magnitude / 1000) + (fraction ? `.${fraction}` : '');
 }
 

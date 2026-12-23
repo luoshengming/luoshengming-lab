@@ -1,27 +1,10 @@
 /* Generated design tokens — do not edit by hand. */
 
-/*
- * Shared design tokens — the single source for values that must stay
- * identical across all three sites. Site palettes live in themes/<site>.css.
- */
+/* Luo Lab — semantic system surfaces and adaptive navigation materials. */
 :root {
   --radius: 0.75rem;
   --site-gutter: min(1.25rem, 6.25vw);
   --site-toolbar-height: 3.5rem;
-}
-@media (min-width: 40rem) {
-  :root {
-    --site-gutter: 2rem;
-  }
-}
-@media (min-width: 48rem) {
-  :root {
-    --site-toolbar-height: 4rem;
-  }
-}
-
-/* Luo Lab — semantic system surfaces and adaptive navigation materials. */
-:root {
   color-scheme: light;
   --background: #f7f7fa;
   --foreground: #202126;
@@ -75,6 +58,22 @@
   --chrome: rgb(27 27 31 / 0.86);
   --card-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
   --floating-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+}
+
+/*
+ * Shared design tokens — the single source for values that must stay
+ * identical across all three sites. Site palettes live in themes/<site>.css.
+ */
+
+@media (min-width: 40rem) {
+  :root {
+    --site-gutter: 2rem;
+  }
+}
+@media (min-width: 48rem) {
+  :root {
+    --site-toolbar-height: 4rem;
+  }
 }
 
 /* Shared chrome for the independently exported sites. */

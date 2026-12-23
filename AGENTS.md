@@ -6,7 +6,7 @@ This repository hosts the Lab / workbench at `luoshengming.com.cn` and is the th
 
 - SvelteKit 3 (static output, prerender, adapter-static)
 - Svelte 5 (runes: `$state`, `$derived`, `$props`)
-- TypeScript 6 (strict mode; SvelteKit 3's peer range is still ^6, so do not upgrade to 7)
+- TypeScript 7 (strict mode; SvelteKit 3.5's peer range includes `^7.1.0`; `svelte-check`'s TS7 support needs `@sveltejs/ts-content-mapper` and a top-level `contentMappers` entry in tsconfig)
 - Vite 8 + Tailwind CSS 4 + `@tailwindcss/vite`
 - `@lucide/svelte` icons; self-hosted Geist / Geist Mono through Fontsource
 - Biome for JS/TS/CSS/JSON; Prettier + `prettier-plugin-svelte` for `.svelte`
@@ -61,10 +61,11 @@ For changes to interaction, also run `pnpm test:e2e` and `pnpm exec playwright t
 - `src/lib/resources.ts`: resource IDs, categories and links. Keep IDs stable for saved bookmarks. `navigation.ts` derives destinations. Never copy catalog counts into assertions.
 - `src/lib/tool-drafts.ts`: capture typed tool inputs at unmount within the root layout only. Never put user content in storage, URLs, or history snapshots. Explicit reload clears drafts. `UpdateNotice.svelte` requests activation only after confirmation. Never reload another editing tab on controller change. Preserve access to previously visited tools when old chunks are removed.
 - `src/lib/components/`: site chrome (Header, Footer, ThemeToggle, GlobalSearch), SEO, and the project/resource/terrain UI.
+- `src/hooks.server.ts`: build-time `transformPageChunk` that drops the `app.html` fallback `<title>` when a page already emits its title via `SEO.svelte`; no runtime server.
 - `src/routes/+layout.ts`: `prerender` and `trailingSlash`; `src/routes/+layout.svelte`: fonts, global CSS, Header/Footer, and skip link.
 - `src/routes/`: home, `about/`, `projects/`, `resources/`, `tools/<slug>/`, `lab/<slug>/`, and the static `404.html` route. The JSON tool analyzes large documents in `src/lib/json-analysis.worker.ts` with a main-thread fallback.
 - `src/app.css`: design tokens, lab component styles, preview grid, and reduced motion.
-- `static/`: icons, og.png, robots, CNAME and .nojekyll. `pnpm build` runs `scripts/export.mjs` to validate SEO and size limits and generate the sitemap from the rendered pages. Never edit the generated XML.
+- `static/`: icons, og.png, robots, CNAME and .nojekyll. `pnpm build` runs `toolkit/export.ts` to validate SEO and size limits and generate the sitemap from the rendered pages. Never edit the generated XML.
 
 ## SEO / accessibility
 
